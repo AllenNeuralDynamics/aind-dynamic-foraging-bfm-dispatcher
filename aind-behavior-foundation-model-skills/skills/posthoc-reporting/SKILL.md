@@ -65,19 +65,22 @@ template is in `references/report-contracts.md`.
    (The checker prints a note, never a CI failure, when the title or one of the eight `##`
    sections below is missing or out of order; extra `##` sections between them are allowed.)
 2. `## Question`: one sentence, and why it matters.
-3. `## Answer`: numbered findings `Fig. 1`, `Fig. 2`, …, one sentence each. They summarise
+3. `## Answer`: numbered claims `Claim 1`, `Claim 2`, …, one sentence each. They summarise
    the report's argument at a high level: the headline first, then what supports it, then
-   what limits it. Never in the order the analysis was done, and never one finding per
-   figure by default. Merge findings that make the same point at different settings (for
-   example "decoding works at K = 3" and "decoding works at K = 2–10" are one finding).
-   About five at most; more findings need a new report.
+   what limits it. Never in the order the analysis was done, and never one claim per
+   figure by default. Merge claims that make the same point at different settings (for
+   example "decoding works at K = 3" and "decoding works at K = 2–10" are one claim).
+   About five at most; more claims need a new report. ("Claim", not "finding": a finding is
+   what a review raises.)
 4. `## Methods`: a script-written facts block (mice, sessions, split, seeds, model
    versions, interval type) read from the frozen inputs, then prose on the approach. An
    approach that the study's reports share lives once in the study README; the report
    says "as in the study methods, except …".
-5. `## Results`: one `### Fig. k` subsection per finding, each with its own `result-N`
-   block. Figure first, then table, then prose. Supplementary items are labelled
-   `SupFig. 1`, `SupFig. 2`, … (never `S1`, which collides with state names).
+5. `## Results`: one `### Claim k — <the claim>` subsection per claim, each with its own
+   `result-N` block. Figure first, then table, then prose. Figures are numbered on their own
+   (`Fig. 1`, `Fig. 2`, … in caption order, supplementary `Fig. S1`, …): a claim's section shows
+   whichever figures it needs, so claim k and Fig. k need not match. Supplementary sections are
+   `### Supp. 1 — …`, `Supp. 2`, … (never a bare `S1`, which collides with state names).
 6. `## What it means`: the interpretation.
 7. `## Caveats`: what this result does not show, and the other explanations not ruled out.
 8. `## Next`: the next step, or "none".
@@ -87,7 +90,7 @@ template is in `references/report-contracts.md`.
 
 - Each finding is a frontmatter claim with a JSON Pointer (RFC 6901, a path to one value)
   to the number that supports it:
-  `claims: [{id: Fig1, text: "...", pointer: "analysis/r1_fit.json#/delta_ll/mean"}]`.
+  `claims: [{id: Claim1, text: "...", pointer: "analysis/r1_fit.json#/delta_ll/mean"}]`.
   An unresolved pointer is an error on a live report and a note on a draft, so a fresh
   scaffold passes before its producer has run.
 - **The frontmatter claims are the only home of the verdict.** `make -C studies/<study>
@@ -95,7 +98,7 @@ template is in `references/report-contracts.md`.
   table of every version-2 report: report, status, question, verdict) and in the README
   `## Verdict` (claims of live version-2 reports). Never edit those blocks by hand; the
   checker warns when they are out of date (`verdict-stale`).
-- Prose explains the claims and adds no new ones. Cite a finding by its label ("Fig. 2 shows"; claim id `Fig2`)
+- Prose explains the claims and adds no new ones. Cite a claim by its label ("Claim 2 shows"; claim id `Claim2`) and a figure as "Fig. 3"
   instead of retyping its number. A number you must write in prose comes from the
   report's JSON; an advisory note (`report-prose-number`, never fails CI) flags any
   decimal or percentage that matches nothing there. Write a true constant as inline code,
@@ -150,7 +153,7 @@ fix):
 
 1. **Self-check first** (you, same session, no agent): every caveat the study's PLAN or variant
    notes promise is in the report; every number or comparison in hand-written prose is cited by
-   finding ID or computed by the producer into a block; each null or test matches the design
+   claim ID or computed by the producer into a block; each null or test matches the design
    (stratification, pairing); each figure caption states its n; README and PLAN are current.
 2. **Run 1**, then fix.
 3. **Technical review**: request Copilot on the PR and finish its rounds (issue-tracking skill)
