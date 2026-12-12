@@ -72,6 +72,21 @@ _Avoid_: identifiability check
 **Model recovery**:
 Generating from one model family, fitting several, and checking the generating family wins.
 
+### Trials and model inputs
+
+**Ignored trial**:
+A trial on which the animal did not respond within the response window.
+_Avoid_: miss, no-response trial, disengaged trial
+
+**Engaged trial**:
+A trial on which the animal chose left or right: every trial that is not an ignored trial.
+
+**Choice coding**:
+How a model receives the previous trial's choice as input. **Scalar** coding uses one channel
+(0 = left, 1 = right, 2 = ignore), which puts ignore on the line through left and right;
+**one-hot** coding uses one 0/1 channel per choice.
+_Avoid_: integer coding, "1-2-3" coding
+
 ### Model families
 
 **Forager**:
@@ -115,6 +130,16 @@ and any session-conditioning parameters never update. Source training changes
 only subject embeddings and the final choice readout; held-out conditioning
 changes only the new subject embedding.
 _Avoid_: untrained model, random GRU (both hide the trained readout and embeddings)
+
+**3-way model**:
+A model that gives a probability for left, right and ignore on every trial, so it also
+predicts ignored trials.
+_Avoid_: 3-action model, ignore-included model, 3-class model
+
+**2-way model**:
+A model that gives a probability for left and right only. Ignored trials are removed from its
+sequences, so it is trained and scored on engaged trials alone.
+_Avoid_: L/R model, left/right model
 
 ### Model parameters
 
