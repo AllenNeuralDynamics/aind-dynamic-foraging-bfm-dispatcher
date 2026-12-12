@@ -109,6 +109,18 @@ def _parse_sweep_id(stdout: str, stderr: str) -> str | None:
     return None
 
 
+def _carry_wandb_key(launch_env: dict[str, str]) -> None:
+    """Give the SLURM jobs the W&B key that ``wandb_account.prepare`` chose.
+
+    ``prepare`` exports the study entity's key to ``os.environ``, but ``launch_env`` (what
+    ``sbatch --export ALL`` hands the jobs) is copied before it runs. Without this the sweep
+    is created with the entity's key while the agents fall back to ``~/.netrc``, so a
+    non-default entity's agent fails with "Sweep ... not found" (studies#178 smoke).
+    """
+    if os.environ.get("WANDB_API_KEY"):
+        launch_env["WANDB_API_KEY"] = os.environ["WANDB_API_KEY"]
+
+
 def _run_command(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         cmd,
@@ -742,6 +754,7 @@ def main() -> None:
         wandb_account.prepare(sweep_yaml, "hpc")
     except wandb_account.WandbAccountError as exc:
         raise SystemExit(f"Refusing to launch: {exc}")
+    _carry_wandb_key(launch_env)
 
     sweep_cmd = ["wandb", "sweep", str(sweep_yaml)]
     print("Running:", " ".join(shlex.quote(x) for x in sweep_cmd))

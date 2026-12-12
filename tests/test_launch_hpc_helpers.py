@@ -302,5 +302,22 @@ class TestRunDirInjection(unittest.TestCase):
         self.assertFalse(any(str(c).startswith("job_id=") for c in cmd))
 
 
+class TestCarryWandbKey(unittest.TestCase):
+    """The key wandb_account.prepare() picks must reach sbatch's environment (studies#178)."""
+
+    def test_key_chosen_after_the_copy_reaches_the_jobs(self):
+        launch_env = {"WANDB_API_KEY": "netrc-or-stale", "PATH": "/bin"}
+        with mock.patch.dict(os.environ, {"WANDB_API_KEY": "entity-key"}):
+            launch_hpc._carry_wandb_key(launch_env)
+        self.assertEqual(launch_env["WANDB_API_KEY"], "entity-key")
+        self.assertEqual(launch_env["PATH"], "/bin")
+
+    def test_no_key_leaves_the_environment_alone(self):
+        launch_env = {"PATH": "/bin"}
+        with mock.patch.dict(os.environ, {}, clear=True):
+            launch_hpc._carry_wandb_key(launch_env)
+        self.assertEqual(launch_env, {"PATH": "/bin"})
+
+
 if __name__ == "__main__":
     unittest.main()
