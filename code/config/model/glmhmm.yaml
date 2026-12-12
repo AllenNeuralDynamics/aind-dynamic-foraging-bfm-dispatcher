@@ -52,8 +52,9 @@ global_fit_dir: null          # load <dir>/<emission>_K<K>_L<L>.json instead of 
                               # its global settings and training sessions match this run
 init_fit: null                # path to an earlier fit.json with K0 states (K a larger
                               # multiple of K0): the global fit starts from its states, each
-                              # split into K / K0 equal copies, plus a noiseless start, so
-                              # it never ends below the K0 fit; not with global_fit_dir
+                              # split into K / K0 equal copies (the K0 fit's likelihood), plus
+                              # a noiseless start, so the kept fit's log joint is at least the
+                              # split's own; not with global_fit_dir
                               # (AllenNeuralDynamics/aind-dynamic-foraging-bfm-wrapper#133)
 
 # ── Fitting ──────────────────────────────────────────────────────────────
