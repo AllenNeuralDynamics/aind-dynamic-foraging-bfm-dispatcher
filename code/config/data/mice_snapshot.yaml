@@ -66,6 +66,7 @@ multisubject: true
 ignore_policy: exclude
 # Null → use library defaults (prev choice + prev reward).
 features: null
+choice_coding: scalar         # prev choice as one channel (0/1/2); onehot -> 3 flags, needs ignore_policy: include (wrapper#135)
 eval_every_n: 2
 batch_size: null
 batch_mode: random

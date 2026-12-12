@@ -34,6 +34,7 @@ curricula:
   - Uncoupled Without Baiting
 ignore_policy: exclude
 features: null                # null -> library defaults (prev choice, prev reward)
+choice_coding: scalar         # prev choice as one channel (0/1/2); onehot -> 3 flags, needs ignore_policy: include (wrapper#135)
 
 # ── Batching / splitting ─────────────────────────────────────────────────
 eval_every_n: 2
