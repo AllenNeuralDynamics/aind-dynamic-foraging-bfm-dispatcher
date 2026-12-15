@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "pending",
   "provenance": "current",
-  "deliveryReceiptId": "43366d25-d6ef-48e5-a15f-60b1cfe50720",
+  "deliveryReceiptId": "cac385d6-2c2f-4392-ab42-94f10382c283",
   "artifact": {
     "path": "docs/diagrams/report-review.html",
-    "sha256": "466ca5a6bf16b81b92169c2496649c05219699d53526a171a4b39a7066dd14af",
-    "bytes": 830889
+    "sha256": "39b2d4af44dc4cc4a2047905472a2d39f5f876b555d2d8e0d3a5166904553b3e",
+    "bytes": 829240
   },
   "state": {
     "detail": "read",
@@ -32,7 +32,7 @@
         "innerWidth": 1440,
         "innerHeight": 900,
         "scrollWidth": 1440,
-        "scrollHeight": 1321,
+        "scrollHeight": 1322,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -56,12 +56,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -72,8 +71,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -93,9 +92,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -114,14 +114,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -144,7 +144,7 @@
         "innerWidth": 1600,
         "innerHeight": 1000,
         "scrollWidth": 1600,
-        "scrollHeight": 1387,
+        "scrollHeight": 1388,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -168,12 +168,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -184,8 +183,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -205,9 +204,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -226,14 +226,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -256,7 +256,7 @@
         "innerWidth": 1920,
         "innerHeight": 1080,
         "scrollWidth": 1920,
-        "scrollHeight": 1388,
+        "scrollHeight": 1387,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -280,12 +280,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -296,8 +295,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -317,9 +316,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -338,14 +338,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -368,7 +368,7 @@
         "innerWidth": 2048,
         "innerHeight": 1320,
         "scrollWidth": 2048,
-        "scrollHeight": 1406,
+        "scrollHeight": 1405,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -392,12 +392,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -408,8 +407,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -429,9 +428,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -450,14 +450,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -533,7 +533,7 @@
         "innerWidth": 1440,
         "innerHeight": 900,
         "scrollWidth": 1440,
-        "scrollHeight": 1321,
+        "scrollHeight": 1322,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -557,12 +557,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -573,8 +572,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -594,9 +593,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -615,14 +615,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -645,7 +645,7 @@
         "innerWidth": 1600,
         "innerHeight": 1000,
         "scrollWidth": 1600,
-        "scrollHeight": 1387,
+        "scrollHeight": 1388,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -669,12 +669,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -685,8 +684,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -706,9 +705,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -727,14 +727,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -757,7 +757,7 @@
         "innerWidth": 1920,
         "innerHeight": 1080,
         "scrollWidth": 1920,
-        "scrollHeight": 1388,
+        "scrollHeight": 1387,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -781,12 +781,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -797,8 +796,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -818,9 +817,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -839,14 +839,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -869,7 +869,7 @@
         "innerWidth": 2048,
         "innerHeight": 1320,
         "scrollWidth": 2048,
-        "scrollHeight": 1406,
+        "scrollHeight": 1405,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -893,12 +893,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -909,8 +908,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -930,9 +929,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -951,14 +951,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -986,7 +986,7 @@
         "innerWidth": 1440,
         "innerHeight": 900,
         "scrollWidth": 1440,
-        "scrollHeight": 1321,
+        "scrollHeight": 1322,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -1010,12 +1010,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1026,8 +1025,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1047,9 +1046,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -1068,14 +1068,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1098,7 +1098,7 @@
         "innerWidth": 1600,
         "innerHeight": 1000,
         "scrollWidth": 1600,
-        "scrollHeight": 1387,
+        "scrollHeight": 1388,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -1122,12 +1122,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1138,8 +1137,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1159,9 +1158,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -1180,14 +1180,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1210,7 +1210,7 @@
         "innerWidth": 1920,
         "innerHeight": 1080,
         "scrollWidth": 1920,
-        "scrollHeight": 1388,
+        "scrollHeight": 1387,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -1234,12 +1234,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1250,8 +1249,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1271,9 +1270,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -1292,14 +1292,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1322,7 +1322,7 @@
         "innerWidth": 2048,
         "innerHeight": 1320,
         "scrollWidth": 2048,
-        "scrollHeight": 1406,
+        "scrollHeight": 1405,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -1346,12 +1346,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1362,8 +1361,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1383,9 +1382,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -1404,14 +1404,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1439,7 +1439,7 @@
         "innerWidth": 1440,
         "innerHeight": 900,
         "scrollWidth": 1440,
-        "scrollHeight": 1321,
+        "scrollHeight": 1322,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -1463,12 +1463,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1479,8 +1478,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1500,9 +1499,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -1521,14 +1521,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1552,7 +1552,7 @@
         "innerWidth": 1440,
         "innerHeight": 900,
         "scrollWidth": 1440,
-        "scrollHeight": 1321,
+        "scrollHeight": 1322,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -1576,12 +1576,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1592,8 +1591,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1613,9 +1612,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -1634,14 +1634,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1665,7 +1665,7 @@
         "innerWidth": 2048,
         "innerHeight": 1320,
         "scrollWidth": 2048,
-        "scrollHeight": 1406,
+        "scrollHeight": 1405,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -1689,12 +1689,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1705,8 +1704,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1726,9 +1725,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -1747,14 +1747,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1778,7 +1778,7 @@
         "innerWidth": 2048,
         "innerHeight": 1320,
         "scrollWidth": 2048,
-        "scrollHeight": 1406,
+        "scrollHeight": 1405,
         "overflowX": false,
         "overflowY": true,
         "verticalScrollAccepted": true,
@@ -1802,12 +1802,11 @@
           {
             "frameId": "lane-0",
             "heightPx": 159,
-            "nodeCount": 4,
+            "nodeCount": 3,
             "nodeIds": [
               "draft",
               "selfcheck",
-              "fix",
-              "deferred"
+              "fix"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1818,8 +1817,8 @@
             "heightPx": 159,
             "nodeCount": 2,
             "nodeIds": [
-              "run1",
-              "final"
+              "check",
+              "recheck"
             ],
             "nodeSpanPx": 102,
             "spaceAboveNodesPx": 51,
@@ -1839,9 +1838,10 @@
           {
             "frameId": "lane-3",
             "heightPx": 159,
-            "nodeCount": 1,
+            "nodeCount": 2,
             "nodeIds": [
-              "author"
+              "edits",
+              "approve"
             ],
             "nodeSpanPx": 78,
             "spaceAboveNodesPx": 63,
@@ -1860,14 +1860,14 @@
             "spaceBelowNodesPx": 6
           }
         ],
-        "minimumProjectedNodeTextPx": 7.4,
-        "minimumProjectedNonEdgeTextPx": 7.4,
+        "minimumProjectedNodeTextPx": 7.6,
+        "minimumProjectedNonEdgeTextPx": 7.6,
         "minimumProjectedEdgeTextPx": 8,
-        "minimumProjectedNodeText": "fresh agent, C0–C9 rubric",
+        "minimumProjectedNodeText": "final text before the check",
         "minimumProjectedNodeTextDetail": "context",
         "minimumProjectedNodeTextOwner": {
           "kind": "node",
-          "id": "run1"
+          "id": "edits"
         },
         "minimumRequiredNodeTextPx": 6,
         "readabilityOk": true,
@@ -1897,23 +1897,23 @@
         "file": "report-review.visual-check.html"
       },
       {
-        "sha256": "424f6bd8d3d5072084f73a3be45e51fba8a5e530a6328efb99d9b27d93fccc97",
-        "bytes": 129190,
+        "sha256": "14b66b0322633135501bc29780da3f0c2160f6cd165467858ec1fb470b8723f6",
+        "bytes": 125360,
         "file": "report-review.visual-check.1440x900.light.png"
       },
       {
-        "sha256": "70a82a30ee4d6425e9a0c28f418ecb4b29e4b989548ede6b4af547a7564664d9",
-        "bytes": 148428,
+        "sha256": "ab27588b966464b2a26ef91aaabc42b9ef7b769a5197dffe5d1ef905bb8e5365",
+        "bytes": 143725,
         "file": "report-review.visual-check.1440x900.dark.png"
       },
       {
-        "sha256": "eab38bfcb0c013fb9d4be71e5179d198a2e284f3993713ac4212f64159e6f5e1",
-        "bytes": 174083,
+        "sha256": "a722bd1912e4903af16cec0e25599df901cd09ce82463021b9c8a64964ccb6b5",
+        "bytes": 169987,
         "file": "report-review.visual-check.2048x1320.light.png"
       },
       {
-        "sha256": "2becd923a75fc75cdfac4e9613dd144201834a021a75ab57a6e85316607e3820",
-        "bytes": 195931,
+        "sha256": "d414c46116e13e039871cb0ccb65658cedb93c1b1f73e4e7ad44d21fa96821ce",
+        "bytes": 192159,
         "file": "report-review.visual-check.2048x1320.dark.png"
       }
     ]
