@@ -213,9 +213,10 @@ before). A comparison that must stay goes into a producer-written block.
   the quantity its claim names (C0), a claim contradicted or overstated (C1/C2), a wrong or
   unsourced number (C3), an estimand mix-up that changes what a claim means (C6), a verdict that
   contradicts its table (C9)) and **Medium** findings (a missing caveat, a number without n or
-  uncertainty, a changed claim with no CHANGELOG entry). If the re-run raises a new High, fix it
-  and run once more (the third record); answer a new Medium or Low in the record without another
-  run. **Low** findings (wording, a stale sentence outside the claims) may be closed as won't-fix,
+  uncertainty, a changed claim with no CHANGELOG entry). If the re-run raises a new High or Medium,
+  fix it and run once more (the third record); leaving a Medium unfixed instead needs the first
+  author's explicit exception, with the reason in its answer row and a linked issue. A new Low is
+  answered in the record without another run. **Low** findings (wording, a stale sentence outside the claims) may be closed as won't-fix,
   with a one-line reason. Answer every finding by its id (`C3.1`) in the record's answers table:
   `| Finding | Severity | Response |`, the response starting with Fixed, Deferred or Won't fix.
 - **A C0 High that needs a code fix** (the producer computes a different quantity than the claim
