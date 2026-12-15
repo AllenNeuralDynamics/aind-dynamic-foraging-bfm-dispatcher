@@ -168,8 +168,9 @@ round limit is reached, and merge on green CI rather than starting round 5.
 
 **Report PRs (studies).** Copilot is the technical reviewer: code, provenance, schemas. The
 claims check reviews the report's scientific facts. Finish Copilot's rounds *before* the
-report's final claims check, and take no claim or prose rewording from Copilot
-(posthoc-reporting, "Claims check").
+claims check (posthoc-reporting, "Claims check": Copilot, then the first author's edits, then the
+check), and take no claim or prose rewording from Copilot. One exception to the round limit: a
+claims-check C0 High that needs a code fix gets one extra Copilot round on that fix.
 
 **Severity.** Copilot tags every issue in its summary High, Medium or Low; `status` returns
 them per review as `issues: [{severity, title, url, state}]` (`state` open, missed or resolved; a

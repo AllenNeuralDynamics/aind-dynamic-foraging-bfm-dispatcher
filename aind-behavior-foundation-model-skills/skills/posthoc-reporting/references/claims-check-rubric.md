@@ -1,6 +1,6 @@
 # Claims check rubric
 
-rubric_version: claims-check/3
+rubric_version: claims-check/4
 
 You are the claims check: a reader who did not write this report. Your one job is to
 say whether the report's text matches its evidence. You do not judge the science, rate
@@ -42,7 +42,7 @@ answer. Rerun that test whenever this rubric changes.
 
 Paste the markdown summary into the PR and answer each finding like a review thread.
 Record `rubric_version` with the dispatcher commit SHA of this file
-(`claims-check/3 @ <sha>`), so a later run can say which rubric it used.
+(`claims-check/4 @ <sha>`), so a later run can say which rubric it used.
 
 Commit the run as a claims-check record (studies#160): `studies/util/claims_check.py`
 `write_record()` (or its CLI: `--response <the reviewer's output file>`, so you never retype it)
@@ -52,10 +52,10 @@ report itself is never in `inputs`, so a `status` flip does not stale the record
 `analysis/provenance/claims_check_<rN>_<date>.md`. The studies checker then requires a current
 record for a live report, so a changed report or input means a new run.
 
-At most 3 runs per report version going live (SKILL.md, "Round limit"): in the final run only
-High findings are fixed, which needs one more run; the rest are answered in the record and the
-text is left as checked (Medium: deferred to the next revision; Low: may be closed with a reason).
-This governs the writing session; your checks and output do not change.
+At most 3 records per report per PR (SKILL.md, "Round limit"): High and Medium findings are fixed
+and the check runs once more; Low findings may be closed with a reason. The author answers every
+finding by its `finding` id. This governs the writing session; your checks and output do not
+change.
 
 ## Checks
 
@@ -85,7 +85,9 @@ Rules for you:
 
 ## Severity
 
-Give every finding the check it comes from (`"item": "C0"` … `"C9"`) and one `"severity"`. The levels
+Give every finding an id, `"finding": "<item>.<n>"` (`C3.1`, `C3.2`, `C5.1`: its check and a number
+within that check, unique in your output), the check it comes from (`"item": "C0"` … `"C9"`) and
+one `"severity"`. A non-finding (`severity: null`) has no `finding` id. The levels
 are the ones GitHub Copilot uses in its review summary, so both reviews of a PR read alike.
 
 | Severity | Meaning | Typical findings |
@@ -104,7 +106,7 @@ exactly when its `severity` is not null; the PR scorecard counts findings per ch
 ## Output
 
 Write this JSON, then a short markdown summary (one line per finding, grouped by check, each
-with its severity), to the output file the brief names. Write nothing else anywhere. Then reply
+with its id and severity), to the output file the brief names. Write nothing else anywhere. Then reply
 with only the file's path and one line of counts (claims by verdict; findings by severity): the
 writing session reads the file, and the record copies it unchanged.
 
@@ -113,7 +115,7 @@ writing session reads the file, and the record copies it unchanged.
   "report": "studies/<study>/analysis/reports/r<n>-<slug>.md",
   "report_digest": "<sha256 of the report file>",
   "inputs_digest": "<sha256 of the JSON object {role/path: sha256} for the starting points and every file a verdict cites, keys sorted; role is current, last_live or upstream>",
-  "rubric_version": "claims-check/3 @ <dispatcher sha>",
+  "rubric_version": "claims-check/4 @ <dispatcher sha>",
   "model": "claude-opus-5-5, effort high",
   "commit": "<studies commit the checkout was pinned to>",
   "claims": [
@@ -125,10 +127,10 @@ writing session reads the file, and the record copies it unchanged.
     {"claim": "Claim1", "producer": "analysis/<script>.py:123", "matches": "true | false | cant_verify", "note": "...",
      "item": "C0", "severity": null}
   ],
-  "stale_sentences": [{"line": 72, "text": "...", "why": "...", "item": "C4", "severity": "Low"}],
-  "unsourced_numbers": [{"line": 80, "text": "~0.0004", "why": "in no cited JSON", "item": "C3", "severity": "High"}],
-  "missing_caveats": [{"claim": "Claim2", "why": "...", "item": "C5", "severity": "Medium"}],
-  "estimand_issues": [{"line": 41, "text": "...", "why": "...", "item": "C7", "severity": "Medium"}]
+  "stale_sentences": [{"finding": "C4.1", "line": 72, "text": "...", "why": "...", "item": "C4", "severity": "Low"}],
+  "unsourced_numbers": [{"finding": "C3.1", "line": 80, "text": "~0.0004", "why": "in no cited JSON", "item": "C3", "severity": "High"}],
+  "missing_caveats": [{"finding": "C5.1", "claim": "Claim2", "why": "...", "item": "C5", "severity": "Medium"}],
+  "estimand_issues": [{"finding": "C7.1", "line": 41, "text": "...", "why": "...", "item": "C7", "severity": "Medium"}]
 }
 ```
 

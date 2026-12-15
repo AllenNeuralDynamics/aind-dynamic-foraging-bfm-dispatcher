@@ -147,21 +147,23 @@ template is in `references/report-contracts.md`.
 
 Run it before draft → live, and on any change to a live report's claims.
 
-**The loop (studies#164).** Each run costs ~10 min and ~180k tokens; study 17 r1 needed four,
-mostly because of how the report was written and fixed. Keep it to two (three with a High
-fix):
+**The loop (studies#164, #167).** Each run costs ~10 min and ~180k tokens. One claims check,
+run on the final text, then one re-run after fixes: usually two runs.
 
-1. **Self-check first** (you, same session, no agent): every caveat the study's PLAN or variant
-   notes promise is in the report; every number or comparison in hand-written prose is cited by
-   claim ID or computed by the producer into a block; each null or test matches the design
+1. **Self-check** (you, same session, no agent): every caveat the study's PLAN or variant notes
+   promise is in the report; every number or comparison in hand-written prose is cited by claim
+   ID or computed by the producer into a block; each null or test matches the design
    (stratification, pairing); each figure caption states its n; README and PLAN are current.
-2. **Run 1**, then fix.
-3. **Technical review**: request Copilot on the PR and finish its rounds (issue-tracking skill)
-   now, before the final run, so the final run is the last reader of the report.
-4. **The first author reviews.**
-5. **Final run** (round limit below). Request no Copilot round after it. It is needed only if
-   `make validate` reports the last record as stale: if nothing checked changed since the last run
-   (no fix, no edit by the first author), that run is the final one.
+2. **Technical review**: request Copilot on the PR and finish its rounds (issue-tracking skill),
+   until no High is open. Copilot's fixes change code, JSON and figures, so they come first.
+3. **The first author's content edits.** Everything the first author wants changed in the text
+   goes in now, before the check, so the check reads the final text.
+4. **Claims check.** Add the `claims-check` label to the PR (the studies Claims check Action runs
+   it and commits the record), or run it by hand as below.
+5. **Fix every High and Medium finding**, answer every finding in the record, then **one re-run**
+   (label again). Low findings may be closed with a reason.
+6. **The first author sorts the findings and gives the go-ahead.** They may move a finding to
+   another severity (the record's `Severity` column); they edit no text except to fix a High.
 
 **Two reviewers, two jobs.** The claims check reviews a report's scientific facts: claims
 against numbers, estimands, uncertainty, caveats. Copilot is the technical reviewer: code,
@@ -181,9 +183,9 @@ before). A comparison that must stay goes into a producer-written block.
   report, the diff against its last live version and the claim values at both commits. It
   follows the report's references itself. Commit messages, PR threads and notes are not
   evidence; the CHANGELOG is claims to check. Guards are in the rubric. Name **one output file** (scratch,
-  not the repository): the rubric (`claims-check/3`) has it write its JSON + summary there,
-  give every finding its check (`item`, C0–C9) and a `severity` (High / Medium / Low), and reply
-  with only the path and counts.
+  not the repository): the rubric (`claims-check/4`) has it write its JSON + summary there,
+  give every finding an id (`finding`, e.g. `C3.1`), its check (`item`, C0–C9) and a `severity`
+  (High / Medium / Low), and reply with only the path and counts.
 - **Commit a record of every run** (studies#160) with `studies/util/claims_check.py`
   `write_record(study, report, inputs=[...the starting points and every file a verdict cites...], rubric_version=...,
   model=..., prompt=Path(brief), response=Path(<reviewer's output file>), responses=...)`, or
@@ -198,37 +200,40 @@ before). A comparison that must stay goes into a producer-written block.
   claims + body and of every input.
 - Paste its summary in the PR as the review thread. Answer every finding: fix it, or say why
   not; put the same answers in the record's responses.
-- **`make validate` enforces that the record is current.** A live report with no record is
-  an error; a record whose report content or inputs changed is a warning (CI fails). So
-  after fixing the findings, run the check again on the fixed report and commit a second
+- **`make validate` enforces that the record is current and answered.** A live report with no
+  record is an error; a record whose report content or inputs changed is a warning (CI fails);
+  a claims-check/4 record with a finding id missing from its answers table fails a live report.
+  So after fixing the findings, run the check again on the fixed report and commit a second
   record before draft → live. Changing only `status` or `prose_reviewed` does not make a
   record stale, and neither does a change to code alone: `.py` files are recorded under `code`,
   not checked, since a code change that alters a number or a sentence shows in the JSON body or
   the report text.
-- **Round limit: at most 3 runs per report version going live.** Run the last one after the
-  first author's review, so their edits do not force another run. In that final run fix only
-  **High** findings (the rubric's `severity`: a value that is not the quantity its claim names
-  (C0), a claim contradicted or overstated (C1/C2), a wrong or unsourced number (C3), an estimand
-  mix-up that changes what a claim means (C6), a verdict that contradicts its table (C9)). A High
-  fix needs one more run, past the cap. Answer every other finding in the record and leave the
-  text as checked, so the record stays current: **Medium** (a missing caveat, a number without
-  uncertainty) is "deferred to the next revision"; **Low** (wording, a stale sentence outside the
-  claims) may be closed as won't-fix, with a one-line reason. The first author may move a finding
-  to another severity. **The same rule holds for Copilot after the final run** (a round you had
-  to request, e.g. after a CI fix), with Copilot's own High / Medium / Low tags from its review
-  summary: fix freely what leaves the record current: no change to the report's claims or text,
-  nor to any checked input (a JSON body, a figure, a CSV, an upstream file); code and reading
-  context are recorded, not checked, so a code tidy-up qualifies. Fix a finding that would change
-  a checked digest only if it is High (a bug that makes a number wrong), with the one extra run;
-  defer the rest. Why: each run finds less, a reviewer always finds something, and any edit
+- **Round limit: at most 3 records per report per PR** (the Action enforces it). The re-run after
+  fixes is normally the last. Fix **High** findings (the rubric's `severity`: a value that is not
+  the quantity its claim names (C0), a claim contradicted or overstated (C1/C2), a wrong or
+  unsourced number (C3), an estimand mix-up that changes what a claim means (C6), a verdict that
+  contradicts its table (C9)) and **Medium** findings (a missing caveat, a number without n or
+  uncertainty, a changed claim with no CHANGELOG entry). If the re-run raises a new High, fix it
+  and run once more (the third record); answer a new Medium or Low in the record without another
+  run. **Low** findings (wording, a stale sentence outside the claims) may be closed as won't-fix,
+  with a one-line reason. Answer every finding by its id (`C3.1`) in the record's answers table:
+  `| Finding | Severity | Response |`, the response starting with Fixed, Deferred or Won't fix.
+- **A C0 High that needs a code fix** (the producer computes a different quantity than the claim
+  names) changes code and JSON: one extra Copilot round on that fix is allowed past Copilot's
+  limit, then the claims re-run.
+- **Copilot after the claims check** (a round you had to request, e.g. after a CI fix): fix freely
+  what leaves the record current: no change to the report's claims or text, nor to any checked
+  input (a JSON body, a figure, a CSV, an upstream file); code and reading context are recorded,
+  not checked, so a code tidy-up qualifies. Fix a finding that would change a checked digest only
+  if it is High, with one claims re-run. Why: a reviewer always finds something and any edit
   stales the record, so without a stop rule the loop never ends. A later change to a live report
   starts the count again.
-- **When versions stop.** A deferred finding is not an obligation. A new revision opens only for
-  an open Medium finding the first author keeps, new data, or a correction; Low findings never
-  open one. A report is done when its last claims check has no open High and no Medium the first
-  author kept.
+- **When versions stop.** A report goes live when its last claims check has no open High and no
+  open Medium. Deferring a Medium is the first author's exception, with the reason in the record
+  and an issue; a new revision opens only for such a kept Medium, new data, or a correction. Low
+  findings never open one.
 - Its output describes the report. It never feeds the frontmatter, INDEX or README.
-- The **domain review** is a different, advisory reviewer (scientific blind spots,
+- The **scientific review** is a different, advisory reviewer across reports (blind spots,
   scores, ideas). Keep the two apart; mixing the jobs makes the claims check miss more.
 
 ## Never retype another study's number (hard rule)
