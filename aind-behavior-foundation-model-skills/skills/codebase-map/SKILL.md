@@ -15,8 +15,8 @@ freeze, producers and reports → the atlas.
 
 - **This repo (dispatcher)** is the *control plane* for the dynamic-foraging-bfm MLOps stack.
   It composes Hydra configs into job specs, records what each launch trains on and runs in,
-  and submits to one of three backends: Beaker (AI Hub), Allen on-prem SLURM HPC, or Code
-  Ocean. It also ships this skills pack.
+  and submits to Beaker (AI Hub; shuts down Jan 2027), Cedar (its successor), Allen on-prem
+  SLURM HPC, or Code Ocean. It also ships this skills pack.
 - **`aind-dynamic-foraging-bfm-wrapper`** (expected as a sibling checkout at
   `../aind-dynamic-foraging-bfm-wrapper`) is the *compute/runtime payload*: training code, the
   Beaker image, `run_hpc`. Job containers refresh the wrapper, dispatcher, and
@@ -50,6 +50,7 @@ freeze, producers and reports → the atlas.
 | `code/launch_beaker.py` | Native-route Beaker launcher: `wandb sweep` + `wandb agent` replicas |
 | `code/beaker/` | Beaker sweep/experiment YAMLs + `README.md` (control-plane detail) |
 | `code/launch_hpc.py` | Allen on-prem SLURM launcher (W&B sweep + sbatch array) |
+| `code/launch_cedar.py` | Cedar launcher: grid sweep → one Cedar session per grid point (moving to batch jobs, #248) |
 | `code/hpc/` | SLURM scripts, sweep YAMLs, `user.env`, + `README.md` |
 | `code/launch_CO_wrapper.py` | Code Ocean route |
 | `code/check_gpu_availability.py` | Schedulable-GPU probe (Beaker + HPC) — mandatory before large launches (AGENTS.md §10) |
@@ -69,7 +70,7 @@ freeze, producers and reports → the atlas.
 
 - **AGENTS.md** — always-loaded terse guardrails (dispatcher, wrapper and studies repos each carry one).
 - **This skills pack** — canonical for cross-cutting *operational* knowledge:
-  launching (beaker-launch, hpc-launch), study conventions (study-conventions),
+  launching (beaker-launch, cedar-launch, hpc-launch), study conventions (study-conventions),
   reporting (posthoc-reporting), git/provenance (git-session-isolation), the Claude
   Science workflow (`references/claude-science-workflow.md`). The former `docs/*.md`
   playbooks were absorbed into these skills and are now pointer stubs — update the
@@ -110,6 +111,7 @@ here is the first thing every agent reads — so the rules stay with their owner
 | To do / know | Load |
 |---|---|
 | Submit to Beaker: cluster allowlist, capacity, sizing, priority, resumable launches | **beaker-launch** |
+| Launch on Cedar (Beaker's successor): batch jobs, `launch_cedar.py`, sign-in, workspace `dfbfm` | **cedar-launch** |
 | Launch on Allen on-prem SLURM; the login-node prohibition; `dynamic-foraging-bfm-cpu` | **hpc-launch** |
 | Interpret logs/metrics, held-out numbers, checkpoints/resume; training + analysis code | **wrapper-runtime** |
 | Create a study/variant, name W&B groups, record an intervention | **study-conventions** |

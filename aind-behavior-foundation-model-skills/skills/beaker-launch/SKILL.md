@@ -5,6 +5,9 @@ description: Launch, size, and monitor training jobs on Beaker (AI Hub) for the 
 
 # Launching on Beaker (AI Hub)
 
+**Beaker shuts down in January 2027.** New launch tooling targets Cedar instead: see
+**cedar-launch** and dispatcher #248.
+
 This skill is the source of truth for Beaker launching; `AGENTS.md` §10 carries the same
 hard rules in summary form. Deep detail: `references/` here and `code/beaker/README.md`
 (flow, cluster + **image** tables, memory pitfalls, resumable mechanics).
