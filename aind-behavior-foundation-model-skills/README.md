@@ -12,6 +12,7 @@ Science, the Claude API/Agent SDK, ...).
 | `codebase-map` | Orienting in the four-repo stack (dispatcher, wrapper, studies, atlas) + the Claude Science workflow |
 | `beaker-launch` | Launching jobs on Beaker (AI Hub): cluster allowlist, capacity checks, sizing, resumable runs |
 | `hpc-launch` | Launching on Allen on-prem SLURM via `launch_hpc.py` / sbatch |
+| `cedar-launch` | Launching on Cedar, which replaces Beaker in Jan 2027: batch jobs (`cedar job create`), `launch_cedar.py`, sign-in |
 | `wrapper-runtime` | The training/analysis runtime: run lifecycle, held-out switches, checkpoints, `run_analysis.py` |
 | `study-conventions` | Study/variant folder layout, W&B group naming, provenance, study wrap-up |
 | `posthoc-reporting` | Report skeleton, claims and the claims check; report/JSON contracts, launch records, regeneration rules |

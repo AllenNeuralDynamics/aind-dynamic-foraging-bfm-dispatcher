@@ -37,6 +37,7 @@ in this file. **Load the relevant skill before you act, not after something brea
 
 - Any repo work → **codebase-map** and **git-session-isolation**
 - Any Beaker job → **beaker-launch**
+- Any Cedar job or session → **cedar-launch**
 - Any HPC job → **hpc-launch**
 - Any training config, run interpretation, W&B metrics, or post-training analysis → **wrapper-runtime**
 - Any study or variant work → **study-conventions**
@@ -180,6 +181,9 @@ branch's individual commits and their provenance survive on the target branch.
 - Which clusters are usable and why (memory limits, the S3 reachability rule), the capacity
   command, priority/preemption tiers and their slot budgets, GPU-bundle sizing, resumable
   launches, extend/re-score: **beaker-launch**, before any non-trivial launch.
+- **Beaker shuts down in January 2027; Cedar replaces it.** On Cedar every job gets an
+  explicit command and a maximum runtime, so it never holds a GPU after its work ends.
+  Workspace, clusters, image, sign-in and the job recipe: **cedar-launch**.
 
 ## 11. Verify Mechanisms With Data Before Asserting
 

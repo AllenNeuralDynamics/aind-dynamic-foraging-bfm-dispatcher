@@ -1,0 +1,111 @@
+---
+name: cedar-launch
+description: Launch and monitor dynamic-foraging-bfm training on Cedar (the Allen compute environment that replaces Beaker in January 2027) — batch jobs with `cedar job create` (command, runtime limits, priority, root-user git fix, gpu-share sizing, logs/attempts/exit codes), the session-based `code/launch_cedar.py`, the 78-minute HPC sign-in, workspace `dfbfm`, the image and its W&B secret. Use whenever creating, watching or debugging Cedar jobs or sessions, or planning the move of a launch from Beaker to Cedar.
+---
+
+# Launching on Cedar
+
+Cedar is the Allen compute environment. **Beaker shuts down in January 2027, and our training
+moves to Cedar** (dispatcher #248). Cedar runs two kinds of work:
+
+- **A job** (`cedar job create`) runs the image's command once on a batch node and ends by
+  itself. Cedar keeps its logs, attempts and exit code. Use jobs for training.
+- **A session** (`cedar session create`) is an interactive container you SSH into. It keeps its
+  GPU after your run ends, until `cedar session stop` or its `--max-live-time`. Use sessions for
+  interactive work only.
+
+Cedar's own docs are canonical for the CLI: start at the agent-docs index `llms.txt`
+(`cedar agent-docs get --format json` prints its URL). The CLI moves fast and the docs can run
+ahead of it (CLI 65cbd1c, 2026-12-16, has no `cedar cluster queue`), so check `--help`.
+
+## Hard rules
+
+1. **Every job gets `--command` and `--max-runtime`.** With no `--command` the image's own
+   start-up runs; for our image that is Cedar's `/entrypoint.sh` → `sshd -D` (inferred, not
+   tested), which never exits, so the job would hold a GPU for the 24 h default.
+2. **Workspace `dfbfm`** (division neuraldynamics). It is the CLI default on HPC
+   (`cedar config set default-workspace dfbfm`). The W&B key for `NeuralDynamics` is the
+   workspace secret `wandb-api-key-neuraldynamics`
+   (`--secret wandb-api-key-neuraldynamics=WANDB_API_KEY`).
+3. **Image tags are explicit and immutable** (`dfbfm-wrapper:<YYYYMMDD>-w<sha7>`, built by the
+   wrapper's `cedar/build_and_push.sh`). The launcher pins the wrapper, dispatcher and
+   foraging-models refs to full SHAs at run time, as on Beaker.
+4. **Jobs run as root; the image's repos belong to `cedar`.** Until the image trusts them, pass
+   `--env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0=*`,
+   or every git call in `beaker/entrypoint.sh` fails with "dubious ownership" (exit 128).
+5. **Names are permanent in a workspace**, for jobs and sessions, even after they end. Never
+   retry a name; make a new one.
+6. **CPU work goes on `octo.hub-usw2-aws-cpu-large`**, never `octo.hub-usw2-aws-cpu` (Cedar
+   admin, 2026-11-15: one node, 20 GB disk). GPU work goes on the H200 or A100 clusters.
+7. Never run training on the HPC login node; the `cedar` CLI itself only submits.
+
+## Sign in (HPC)
+
+The CLI is `~/.cedar/cedar` (shared home, every node). `cedar auth whoami` checks the sign-in.
+On HPC there is no keychain, so a sign-in lasts one access token, **about 78 minutes**
+(AllenOCTO/cedar#544). A login typed by the user from chat hangs; what works is starting
+`echo | ~/.cedar/cedar auth login > log 2>&1 &` in the background and giving the user the
+one-time code from the log and https://login.microsoft.com/device. Start a sign-in only when the
+user asks for one. Update the CLI with `curl -fsSL https://api.cedarai.org/install.sh | sh -s -- -y
+--no-modify-path` (`-y`: no terminal).
+
+## Create a job (verified recipe)
+
+```bash
+cedar job create <new-name> --workspace-name dfbfm \
+  --image dfbfm-wrapper:20261109-wf390d4f --image-from workspace \
+  --cluster-name octo.hub-usw2-aws-h200-usw2d --cluster-name octo.hub-usw2-aws-h200 \
+  --gpu 1 --cpu gpu-share --ram gpu-share --priority normal --max-runtime 1h \
+  --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0=* \
+  --command bash --arg=-c \
+  --arg 'exec bash /opt/bfm/aind-dynamic-foraging-bfm-wrapper/cedar/smoke.sh'
+```
+
+- `--cluster-name` repeats; Cedar drops clusters that cannot run the job and picks one.
+- `--cpu/--ram gpu-share` takes the GPU's share of the node: 23.7 CPU / 255 GiB on an H200.
+- `--priority` is required: `low` for sweeps, `normal` for most work, `high` only when the team
+  agreed. It orders jobs only inside our division.
+- Write an argument that starts with a dash as `--arg=-c`.
+- `/output` (`$CEDAR_OUTPUTS_DIR`) is the job's durable folder, the same for every attempt;
+  `/scratch` is lost with the Pod. `--secret`, `--env`, `--data-pointer` work as for sessions.
+- The command returns at once; the job is `CREATED`, then `QUEUED`, `PENDING` (image pull) and
+  `RUNNING`, and ends `SUCCEEDED`, `FAILED`, `TIMED_OUT` or `STOPPED`.
+
+## Watch a job
+
+```bash
+cedar job list --only-mine                 # active jobs, queue position
+cedar job get <name> --format json         # fields under "job": status, exitCode, statusDetail, attempt
+cedar job events <name>                    # each status change, per attempt
+cedar job pod-events <name>                # image pull, scheduling
+cedar job logs <name> [-f]                 # stdout of every attempt
+cedar job attempts <name>                  # node, times and exit code per attempt
+cedar job stop <name>
+cedar cluster usage <cluster>              # GPUs allotted vs used per division
+```
+
+A sign-in expires in about 78 minutes, so poll from a background loop that ends with the job,
+and stop when the token expires rather than starting a sign-in yourself.
+
+## Preemption and resume (plan for it)
+
+Each cluster has one queue per division. neuraldynamics is allotted **1 GPU** on
+`octo.hub-usw2-aws-h200`; anything above that runs on borrowed GPUs, which another division can
+reclaim once the job's minimum runtime has passed (`effectiveMinRuntime` was 60 s on
+2026-12-16). A stopped job gets `SIGTERM`, 30 s, then a kill, and runs again from the start in
+a new attempt. So a real training job must save checkpoints to `/output`, resume from them, and
+exit **143** on `SIGTERM` (exit 0 ends the job `SUCCEEDED`). Set `--min-runtime` so an attempt
+reaches its first checkpoint. Not yet tested with our runtime: see
+`references/job-test-2026-12-16.md`.
+
+## The session launcher (current state)
+
+`code/launch_cedar.py` (dispatcher #219) launches one **session** per grid point and starts
+the run over ssh; its docstring is the reference. It predates jobs: finished sessions hold their
+GPU until stopped. Moving it to one job per grid point is dispatcher #248; until then, a
+scientific launch on Cedar uses this launcher, and a one-off job uses the recipe above.
+
+## References
+
+- `references/job-test-2026-12-16.md` — the first two job tests: what failed, what passed,
+  timings, and what is still untested.
