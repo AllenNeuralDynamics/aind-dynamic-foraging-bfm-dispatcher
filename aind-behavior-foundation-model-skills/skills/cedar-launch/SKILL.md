@@ -62,7 +62,7 @@ cedar job create <new-name> --workspace-name dfbfm \
 ```
 
 - `--cluster-name` repeats; Cedar drops clusters that cannot run the job and picks one.
-- `--cpu/--ram gpu-share` takes the GPU's share of the node: 23.7 CPU / 255 GiB on an H200.
+- `--cpu/--ram gpu-share` takes the GPU's share of the node: 23.7 CPU / 249.5 GiB (`255483Mi`) on an H200.
 - `--priority` is required: `low` for sweeps, `normal` for most work, `high` only when the team
   agreed. It orders jobs only inside our division.
 - Write an argument that starts with a dash as `--arg=-c`.
