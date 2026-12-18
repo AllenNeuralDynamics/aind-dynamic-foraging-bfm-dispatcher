@@ -35,8 +35,11 @@ ahead of it (CLI 65cbd1c, 2026-12-16, has no `cedar cluster queue`), so check `-
    or every git call in `beaker/entrypoint.sh` fails with "dubious ownership" (exit 128).
 5. **Names are permanent in a workspace**, for jobs and sessions, even after they end. Never
    retry a name; make a new one.
-6. **CPU work goes on `octo.hub-usw2-aws-cpu-large`**, never `octo.hub-usw2-aws-cpu` (Cedar
-   admin, 2026-11-15: one node, 20 GB disk). GPU work goes on the H200 or A100 clusters.
+6. **Jobs run only on the two usw2 H200 clusters** (`octo.hub-usw2-aws-h200`,
+   `octo.hub-usw2-aws-h200-usw2d`): only they have batch nodes. `octo.hub-usc1-gcp-a100` and
+   `octo.hub-usw2-aws-cpu-large` refuse jobs ("no batch nodes to run the Job", 2026-12-17) and run
+   sessions only. CPU sessions go on `octo.hub-usw2-aws-cpu-large`, never `octo.hub-usw2-aws-cpu`
+   (Cedar admin, 2026-11-15: one node, 20 GB disk).
 7. Never run training on the HPC login node; the `cedar` CLI itself only submits.
 
 ## Sign in (HPC)
@@ -76,10 +79,26 @@ cedar job create <new-name> --workspace-name dfbfm \
 - The command returns at once; the job is `CREATED`, then `QUEUED`, `PENDING` (image pull) and
   `RUNNING`, and ends `SUCCEEDED`, `FAILED`, `TIMED_OUT` or `STOPPED`.
 
+## Size, place and count (read before a launch of more than a few jobs)
+
+`references/sizing-capacity-2026-12-17.md` has the evidence; the rules:
+
+1. **Host RAM limits a job, not GPU memory.** Size `ram` to ~1.3× the run's peak host RSS (table
+   by width and number of mice in the reference): above the GPU share (249.5 GiB) strands GPUs
+   on the node, below it packs denser. Split a grid into launches by memory class.
+2. **Pin the cluster** (per job file, or `placement: spread`); Cedar's own pick ignores free GPUs.
+3. **Count with `cedar job list --workspace-name dfbfm --all`** and
+   `cedar cluster nodes list --cluster-name <c> --all --include-metrics`; `cluster usage` lags for
+   our own jobs.
+4. **There is no concurrency cap**: queued jobs take every GPU that frees. Agree with the user how
+   many to queue; holding jobs back means a sign-in per wave.
+5. **Moving or re-sizing queued jobs** = stop (nothing lost while QUEUED), resubmit as a new launch
+   with a narrowed copy of the sweep, and write an intervention record.
+
 ## Watch a job
 
 ```bash
-cedar job list --only-mine                 # active jobs, queue position
+cedar job list --workspace-name dfbfm --all   # every job (the default page is 20 rows)
 cedar job get <name> --format json         # fields under "job": status, exitCode, statusDetail, attempt
 cedar job events <name>                    # each status change, per attempt
 cedar job pod-events <name>                # image pull, scheduling
@@ -100,8 +119,10 @@ reclaim once the job's minimum runtime has passed (`effectiveMinRuntime` was 60 
 2026-12-16). A stopped job gets `SIGTERM`, 30 s, then a kill, and runs again from the start in
 a new attempt. So a real training job must save checkpoints to `/output`, resume from them, and
 exit **143** on `SIGTERM` (exit 0 ends the job `SUCCEEDED`). Set `--min-runtime` so an attempt
-reaches its first checkpoint. Not yet tested with our runtime: see
-`references/job-test-2026-12-16.md`.
+reaches its first checkpoint (up to ~5 h for H256 at D=614; study 21 used 6 h). Resume from
+`/workspace/bfm-runs/<run id>` was tested on 2026-12-17, in the same container and in a new Pod
+with the same run id (`references/sizing-capacity-2026-12-17.md` §7); Cedar's own requeue after a
+reclaim has not been observed yet. First job tests: `references/job-test-2026-12-16.md`.
 
 ## The launchers
 
@@ -129,3 +150,6 @@ reaches its first checkpoint. Not yet tested with our runtime: see
 
 - `references/job-test-2026-12-16.md` — the first two job tests: what failed, what passed,
   timings, and what is still untested.
+- `references/sizing-capacity-2026-12-17.md` — study 21's 80-job launch: host RAM by width and
+  mice, OOM and stranding symptoms, counting capacity, no concurrency cap, stop-and-resubmit with
+  intervention records, the resume tests, and the Beaker lessons that carry over.
