@@ -63,6 +63,9 @@ cedar job create <new-name> --workspace-name dfbfm \
 
 - `--cluster-name` repeats; Cedar drops clusters that cannot run the job and picks one.
 - `--cpu/--ram gpu-share` takes the GPU's share of the node: 23.7 CPU / 249.5 GiB (`255483Mi`) on an H200.
+  That is too little for the largest GRU runs (H256, D=614: RSS ~254 GB → OOM-killed, exit 137).
+  **An OOM kill is not retried: the job ends FAILED.** An explicit `--cpu 24 --ram 370Gi` is
+  accepted on an H200 job and scheduled within seconds on `usw2d` (2026-12-17).
 - `--priority` is required: `low` for sweeps, `normal` for most work, `high` only when the team
   agreed. It orders jobs only inside our division.
 - Write an argument that starts with a dash as `--arg=-c`.
@@ -106,7 +109,12 @@ reaches its first checkpoint. Not yet tested with our runtime: see
   `method: grid` sweep, from a per-variant `job_cedar.yaml` (`workspace`, `clusters` list,
   `image`, `gpu`, `cpu`, `ram`, `priority`, `max_runtime`, `min_runtime`, and `env` with
   `WRAPPER_REF`, `DISPATCHER_REF`, `FORAGING_MODELS_REF`, all required; optional `secrets`, and
-  `image_from` (only `workspace`, so the record can resolve the image digest)). It adds the git fix and the W&B/meta env, runs
+  `image_from` (only `workspace`, so the record can resolve the image digest)). `placement: spread` gives
+  each job one listed cluster in turn: Cedar fixes a job's cluster at create and picks by tenant
+  preference, not free GPUs, so with the default (`cedar`) all 60 jobs of study 21's grid queued
+  on a full cluster while the other had idle H200s (2026-12-17). A run argument over 3000
+  characters (Cedar's limit is 4096, e.g. a `data.subject_ids` list) travels in an env var
+  `BFM_LONG_ARG_<k>` and is restored by the job script. It adds the git fix and the W&B/meta env, runs
   `beaker/entrypoint.sh` with outputs in `/workspace/bfm-runs/<WANDB_RUN_ID>` (resumable mode,
   same folder every attempt), and writes a launch-record v2 with `cedar_job` refs. Use it for training.
   Resume across attempts is designed in but not yet proven with our runtime, and a job that
