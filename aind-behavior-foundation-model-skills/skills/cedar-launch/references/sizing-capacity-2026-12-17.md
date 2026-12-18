@@ -40,8 +40,9 @@ both H and D, roughly as their product.
   2-TiB node), the same as Beaker's AWS H200 bundle (24 CPU, 250 GiB); Beaker's on-prem H200
   bundle was 28 CPU / 378 GiB, which is why study 18's full-size runs never hit this.
 - **Request about 1.3× the peak** from the table, and round to a few classes:
-  96Gi / 16 CPU (peak ≤ ~70 GiB), `gpu-share` (≤ ~190 GiB), 370Gi / 24 CPU (H256 at D=614,
-  peak 342), 440Gi for the ~610-mouse H256 pool folds (370Gi would also fit).
+  96Gi / 16 CPU (peak ≤ ~70 GiB), `gpu-share` (≤ ~190 GiB), and ~445Gi / 24 CPU for H256 at
+  D=614 and the ~610-mouse H256 pool folds (peak 342). Study 21's D=614 rescue used 370Gi, chosen
+  before the peak was measured: it fit, but with only 8% headroom; its pool folds used 440Gi.
 - **Asking above the share strands GPUs**: a node whose RAM is booked by a few 370Gi jobs cannot
   take another job even with free GPUs. **Asking below the share packs denser.** Size each launch,
   not each study: split a grid into launches by memory class (one `job_cedar_*.yaml` each).
@@ -77,7 +78,10 @@ everything we run is borrowed from biodesign (allotted 40) and reclaimable after
 - `cedar job stop` on a QUEUED job loses nothing and ends it STOPPED. A stopped or failed job
   cannot be restarted (names are permanent): resubmit as a **new launch** of the same variant,
   with a sweep copied from the original and only the grid narrowed (check `command` is identical),
-  and a job file that differs only in the changed resource. The new launch gets its own W&B group.
+  and a job file that differs only in the changed resource. Set its `WRAPPER_REF`, `DISPATCHER_REF`
+  and `FORAGING_MODELS_REF` to the **resolved** SHAs of the original launch (`jobs[].envVars` in its
+  `cedar_jobs_submitted.yaml`), not to the original `job_config.env`, which may hold a branch name
+  the launcher would re-resolve to newer code. The new launch gets its own W&B group.
 - Write an **intervention record** (`studies/util/launch_record.py::write_intervention`,
   `platform="cedar"`, `cedar_job` refs; kind `rescue`, `tier-change` or `resubmit`) mapping each
   old task to its new task by grid point, from both launches' `cedar_jobs_submitted.yaml`. Map
