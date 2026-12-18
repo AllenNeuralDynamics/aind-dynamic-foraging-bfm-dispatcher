@@ -50,7 +50,8 @@ freeze, producers and reports → the atlas.
 | `code/launch_beaker.py` | Native-route Beaker launcher: `wandb sweep` + `wandb agent` replicas |
 | `code/beaker/` | Beaker sweep/experiment YAMLs + `README.md` (control-plane detail) |
 | `code/launch_hpc.py` | Allen on-prem SLURM launcher (W&B sweep + sbatch array) |
-| `code/launch_cedar.py` | Cedar launcher: grid sweep → one Cedar session per grid point (moving to batch jobs, #248) |
+| `code/launch_cedar_jobs.py` | Cedar launcher for training: grid sweep → one Cedar batch job per grid point (#248) |
+| `code/launch_cedar.py` | Cedar session launcher: grid sweep → one Cedar session per grid point (#219) |
 | `code/hpc/` | SLURM scripts, sweep YAMLs, `user.env`, + `README.md` |
 | `code/launch_CO_wrapper.py` | Code Ocean route |
 | `code/check_gpu_availability.py` | Schedulable-GPU probe (Beaker + HPC) — mandatory before large launches (AGENTS.md §10) |

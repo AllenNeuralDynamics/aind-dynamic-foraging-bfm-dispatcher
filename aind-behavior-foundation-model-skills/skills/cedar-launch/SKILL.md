@@ -66,7 +66,9 @@ cedar job create <new-name> --workspace-name dfbfm \
 - `--priority` is required: `low` for sweeps, `normal` for most work, `high` only when the team
   agreed. It orders jobs only inside our division.
 - Write an argument that starts with a dash as `--arg=-c`.
-- `/output` (`$CEDAR_OUTPUTS_DIR`) is the job's durable folder, the same for every attempt;
+- `/output` (`$CEDAR_OUTPUTS_DIR`) is the job's durable folder, the same for every attempt, but on
+  the AWS clusters it is a **mountpoint-s3 bucket mount**: `shutil.copytree` (file modes) fails
+  there with "Operation not permitted" (2026-12-17). Write runs to `/workspace` (Lustre on AWS).
   `/scratch` is lost with the Pod. `--secret`, `--env`, `--data-pointer` work as for sessions.
 - The command returns at once; the job is `CREATED`, then `QUEUED`, `PENDING` (image pull) and
   `RUNNING`, and ends `SUCCEEDED`, `FAILED`, `TIMED_OUT` or `STOPPED`.
@@ -98,12 +100,21 @@ exit **143** on `SIGTERM` (exit 0 ends the job `SUCCEEDED`). Set `--min-runtime`
 reaches its first checkpoint. Not yet tested with our runtime: see
 `references/job-test-2026-12-16.md`.
 
-## The session launcher (current state)
+## The launchers
 
-`code/launch_cedar.py` (dispatcher #219) launches one **session** per grid point and starts
-the run over ssh; its docstring is the reference. It predates jobs: finished sessions hold their
-GPU until stopped. Moving it to one job per grid point is dispatcher #248; until then, a
-scientific launch on Cedar uses this launcher, and a one-off job uses the recipe above.
+- **`code/launch_cedar_jobs.py`** (dispatcher #248): one **job** per grid point of a
+  `method: grid` sweep, from a per-variant `job_cedar.yaml` (`workspace`, `clusters` list,
+  `image`, `gpu`, `cpu`, `ram`, `priority`, `max_runtime`, `min_runtime`, and `env` with
+  `WRAPPER_REF`, `DISPATCHER_REF`, `FORAGING_MODELS_REF`, all required; optional `secrets`, and
+  `image_from` (only `workspace`, so the record can resolve the image digest)). It adds the git fix and the W&B/meta env, runs
+  `beaker/entrypoint.sh` with outputs in `/workspace/bfm-runs/<WANDB_RUN_ID>` (resumable mode,
+  same folder every attempt), and writes a launch-record v2 with `cedar_job` refs. Use it for training.
+  Resume across attempts is designed in but not yet proven with our runtime, and a job that
+  ENDED (FAILED, TIMED_OUT) cannot be resumed by a new job yet: judge completion from W&B,
+  not from job status.
+- **`code/launch_cedar.py`** (dispatcher #219): one **session** per grid point, run started over
+  ssh; a session needs a free GPU at create (1-min start limit) and keeps it after the run ends.
+  Kept for interactive needs; its docstring is the reference.
 
 ## References
 
