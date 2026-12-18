@@ -7,8 +7,9 @@ sessions) and runs ``cedar job create`` once per point from a ``job_cedar.yaml``
 
 Each job runs ``beaker/entrypoint.sh python -m run_hpc <command + overrides>``. The entrypoint
 fetches the wrapper, dispatcher and foraging-models at the pinned full SHAs. Outputs and
-checkpoints go to ``$CEDAR_OUTPUTS_DIR/run``: the job's ``/output`` folder, which is the same
-for every attempt of the job and outlives it. When the cluster stops an attempt (reclaim,
+checkpoints go to ``/workspace/bfm-runs/<WANDB_RUN_ID>`` on workspace data, which is the same
+for every attempt of the job and outlives it (``/output`` is not used: on AWS it is a bucket
+mount that refuses the wrapper's writes). When the cluster stops an attempt (reclaim,
 preemption, node drain), the next attempt runs the same command, and the wrapper's resumable
 mode (``BFM_RESUMABLE_OUTPUT_DIR``) continues from the newest checkpoint there; W&B continues the
 same run through ``WANDB_RUN_ID`` + ``WANDB_RESUME=allow``. A job that has ENDED (FAILED after
@@ -60,9 +61,14 @@ PRIORITIES = {"low", "normal", "high"}          # urgent needs a tenant admin
 DURATION = re.compile(r"^(\d+h)?(\d+m)?(\d+s)?$")
 # git refuses repos owned by another user; jobs run as root, the image's repos belong to `cedar`
 GIT_SAFE_ENV = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": "*"}
-# exports the stable output folder (its path is only known inside the job), then execs the run
-JOB_SCRIPT = ('mkdir -p "$CEDAR_OUTPUTS_DIR/run" && { cd /scratch 2>/dev/null || true; } && '
-              'export BFM_OUTPUT_DIR="$CEDAR_OUTPUTS_DIR/run" BFM_RESUMABLE_OUTPUT_DIR="$CEDAR_OUTPUTS_DIR/run" && '
+# Run outputs and checkpoints live on workspace data, one folder per W&B run id. Not in /output:
+# on the AWS clusters /output is a mountpoint-s3 bucket mount, where the wrapper's first write
+# (shutil.copytree, which copies file modes) fails with "Operation not permitted"; /workspace
+# there is Lustre (POSIX). The folder is the same for every attempt of the job, and for a new
+# job that reuses the run id.
+RUN_ROOT = "/workspace/bfm-runs"
+JOB_SCRIPT = (f'export BFM_OUTPUT_DIR="{RUN_ROOT}/$WANDB_RUN_ID" BFM_RESUMABLE_OUTPUT_DIR="{RUN_ROOT}/$WANDB_RUN_ID" && '
+              'mkdir -p "$BFM_OUTPUT_DIR" && { cd /scratch 2>/dev/null || true; } && '
               'exec bash "$BFM_ROOT/aind-dynamic-foraging-bfm-wrapper/beaker/entrypoint.sh" "$@"')
 RECORD_NAME = "cedar_launch.json"
 RENDERED_NAME = "cedar_jobs_submitted.yaml"

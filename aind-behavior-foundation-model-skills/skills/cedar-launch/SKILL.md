@@ -66,7 +66,9 @@ cedar job create <new-name> --workspace-name dfbfm \
 - `--priority` is required: `low` for sweeps, `normal` for most work, `high` only when the team
   agreed. It orders jobs only inside our division.
 - Write an argument that starts with a dash as `--arg=-c`.
-- `/output` (`$CEDAR_OUTPUTS_DIR`) is the job's durable folder, the same for every attempt;
+- `/output` (`$CEDAR_OUTPUTS_DIR`) is the job's durable folder, the same for every attempt, but on
+  the AWS clusters it is a **mountpoint-s3 bucket mount**: `shutil.copytree` (file modes) fails
+  there with "Operation not permitted" (2026-12-17). Write runs to `/workspace` (Lustre on AWS).
   `/scratch` is lost with the Pod. `--secret`, `--env`, `--data-pointer` work as for sessions.
 - The command returns at once; the job is `CREATED`, then `QUEUED`, `PENDING` (image pull) and
   `RUNNING`, and ends `SUCCEEDED`, `FAILED`, `TIMED_OUT` or `STOPPED`.
@@ -104,8 +106,8 @@ reaches its first checkpoint. Not yet tested with our runtime: see
   `method: grid` sweep, from a per-variant `job_cedar.yaml` (`workspace`, `clusters` list,
   `image`, `gpu`, `cpu`, `ram`, `priority`, `max_runtime`, `min_runtime` required, optional
   `image_from`, `secrets`, `env`). It adds the git fix and the W&B/meta env, runs
-  `beaker/entrypoint.sh` with outputs in `$CEDAR_OUTPUTS_DIR/run` (resumable mode, same folder
-  every attempt), and writes a launch-record v2 with `cedar_job` refs. Use it for training.
+  `beaker/entrypoint.sh` with outputs in `/workspace/bfm-runs/<WANDB_RUN_ID>` (resumable mode,
+  same folder every attempt), and writes a launch-record v2 with `cedar_job` refs. Use it for training.
   Resume across attempts is designed in but not yet proven with our runtime, and a job that
   ENDED (FAILED, TIMED_OUT) cannot be resumed by a new job yet: judge completion from W&B,
   not from job status.

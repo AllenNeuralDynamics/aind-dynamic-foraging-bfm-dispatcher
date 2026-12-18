@@ -130,12 +130,15 @@ class CedarJobsTests(unittest.TestCase):
         entry = root / "bfm" / "aind-dynamic-foraging-bfm-wrapper" / "beaker" / "entrypoint.sh"
         entry.parent.mkdir(parents=True)
         entry.write_text('echo "OUT=$BFM_OUTPUT_DIR RES=$BFM_RESUMABLE_OUTPUT_DIR"; printf "<%s>\\n" "$@"\n')
-        env = {**os.environ, "CEDAR_OUTPUTS_DIR": str(root / "output"), "BFM_ROOT": str(root / "bfm")}
-        out = subprocess.run(["bash", "-c", lj.JOB_SCRIPT, "bash", "python", "-m", "run_hpc", "a=b c", "x=$HOME"],
+        env = {**os.environ, "WANDB_RUN_ID": "v-20261217-000000-abc", "BFM_ROOT": str(root / "bfm")}
+        script = lj.JOB_SCRIPT.replace(lj.RUN_ROOT, str(root / "runs"))
+        out = subprocess.run(["bash", "-c", script, "bash", "python", "-m", "run_hpc", "a=b c", "x=$HOME"],
                              env=env, capture_output=True, text=True, check=True).stdout
-        self.assertIn(f"OUT={root}/output/run RES={root}/output/run", out)
+        run = root / "runs" / "v-20261217-000000-abc"
+        self.assertIn(f"OUT={run} RES={run}", out)
         self.assertIn("<a=b c>\n<x=$HOME>", out)
-        self.assertTrue((root / "output" / "run").is_dir())
+        self.assertTrue(run.is_dir())
+        self.assertNotIn("CEDAR_OUTPUTS_DIR", lj.JOB_SCRIPT)     # /output is a bucket mount on AWS
 
     def test_create_job_fails_loudly_and_job_info_reads_id_and_cluster(self):
         job = self.plan()["sessions"][0]
