@@ -57,6 +57,7 @@ from provenance import (DirtyStudiesError, LaunchIdentityError, check_launch_ide
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 JOB_KEYS = {"workspace", "clusters", "image", "gpu", "cpu", "ram", "priority", "max_runtime", "min_runtime"}
+REF_KEYS = {"WRAPPER_REF", "DISPATCHER_REF", "FORAGING_MODELS_REF"}
 PRIORITIES = {"low", "normal", "high"}          # urgent needs a tenant admin
 DURATION = re.compile(r"^(\d+h)?(\d+m)?(\d+s)?$")
 # git refuses repos owned by another user; jobs run as root, the image's repos belong to `cedar`
@@ -105,9 +106,15 @@ def load_job_config(path: str) -> dict:
     if max_s < 60 or min_s >= max_s:
         sys.exit(f"[cedar] need max_runtime >= 1m and min_runtime < max_runtime; got "
                  f"{cfg['max_runtime']} and {cfg['min_runtime']}")
-    cfg.setdefault("image_from", "workspace")
+    # the record's image digest is looked up in the workspace registry only (image_record_cedar)
+    if cfg.setdefault("image_from", "workspace") != "workspace":
+        sys.exit(f"[cedar] image_from {cfg['image_from']!r} is not supported: the launch record resolves the "
+                 "image digest in the workspace registry only; push the image to the workspace")
     cfg.setdefault("secrets", {})
     cfg.setdefault("env", {})
+    missing_refs = sorted(REF_KEYS - set(cfg["env"] or {}))
+    if missing_refs:
+        sys.exit(f"[cedar] {path} env is missing {missing_refs}; the launcher pins each to a full SHA")
     return cfg
 
 

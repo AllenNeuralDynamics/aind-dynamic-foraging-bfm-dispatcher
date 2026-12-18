@@ -104,8 +104,9 @@ reaches its first checkpoint. Not yet tested with our runtime: see
 
 - **`code/launch_cedar_jobs.py`** (dispatcher #248): one **job** per grid point of a
   `method: grid` sweep, from a per-variant `job_cedar.yaml` (`workspace`, `clusters` list,
-  `image`, `gpu`, `cpu`, `ram`, `priority`, `max_runtime`, `min_runtime` required, optional
-  `image_from`, `secrets`, `env`). It adds the git fix and the W&B/meta env, runs
+  `image`, `gpu`, `cpu`, `ram`, `priority`, `max_runtime`, `min_runtime`, and `env` with
+  `WRAPPER_REF`, `DISPATCHER_REF`, `FORAGING_MODELS_REF`, all required; optional `secrets`, and
+  `image_from` (only `workspace`, so the record can resolve the image digest)). It adds the git fix and the W&B/meta env, runs
   `beaker/entrypoint.sh` with outputs in `/workspace/bfm-runs/<WANDB_RUN_ID>` (resumable mode,
   same folder every attempt), and writes a launch-record v2 with `cedar_job` refs. Use it for training.
   Resume across attempts is designed in but not yet proven with our runtime, and a job that
