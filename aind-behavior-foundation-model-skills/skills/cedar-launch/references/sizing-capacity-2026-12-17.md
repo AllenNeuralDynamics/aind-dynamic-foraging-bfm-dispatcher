@@ -92,7 +92,9 @@ everything we run is borrowed from biodesign (allotted 40) and reclaimable after
 
 - `/output` is a mountpoint-s3 bucket: the wrapper's first write (`shutil.copytree`) failed with
   "Operation not permitted" (try 1, FAILED in 33 s). Runs now live in
-  `/workspace/bfm-runs/<WANDB_RUN_ID>` (Lustre; usw2d and aws-h200 are separate Lustre file systems).
+  `/workspace/bfm-runs/<WANDB_RUN_ID>` (Lustre). usw2d and aws-h200 mount separate Lustre file systems that
+  show the same workspace files (synced, lag unknown): keep every attempt of a run on one cluster, and
+  never write one run folder from both clusters at once.
 - Same container: SIGKILL after the step-1000 checkpoint, rerun into the same folder → "Resuming
   from checkpoint … (step 1000)", same W&B run, finished.
 - New Pod: job A stopped after step 1000; job B with the same `WANDB_RUN_ID` resumed in a fresh Pod
