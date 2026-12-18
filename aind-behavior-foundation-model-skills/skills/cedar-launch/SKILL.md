@@ -112,7 +112,8 @@ reaches its first checkpoint. Not yet tested with our runtime: see
   `image_from` (only `workspace`, so the record can resolve the image digest)). `placement: spread` gives
   each job one listed cluster in turn: Cedar fixes a job's cluster at create and picks by tenant
   preference, not free GPUs, so with the default (`cedar`) all 60 jobs of study 21's grid queued
-  on a full cluster while the other had idle H200s (2026-12-17). A run argument over 3000
+  on a full cluster while the other had idle H200s (2026-12-17). With `spread` Cedar has no
+  fallback, so every listed cluster must be able to run the job (batch nodes, GPU type, RAM). A run argument over 3000
   characters (Cedar's limit is 4096, e.g. a `data.subject_ids` list) travels in an env var
   `BFM_LONG_ARG_<k>` and is restored by the job script. It adds the git fix and the W&B/meta env, runs
   `beaker/entrypoint.sh` with outputs in `/workspace/bfm-runs/<WANDB_RUN_ID>` (resumable mode,

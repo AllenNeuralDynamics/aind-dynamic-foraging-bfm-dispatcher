@@ -122,6 +122,9 @@ def load_job_config(path: str) -> dict:
                  f"per job, in turn); got {cfg['placement']!r}")
     cfg.setdefault("secrets", {})
     cfg.setdefault("env", {})
+    reserved = sorted(k for k in (cfg["env"] or {}) if str(k).startswith("BFM_LONG_ARG_"))
+    if reserved:
+        sys.exit(f"[cedar] {path} env sets {reserved}; BFM_LONG_ARG_* is reserved for the launcher's long arguments")
     missing_refs = sorted(REF_KEYS - set(cfg["env"] or {}))
     if missing_refs:
         sys.exit(f"[cedar] {path} env is missing {missing_refs}; the launcher pins each to a full SHA")
@@ -129,10 +132,14 @@ def load_job_config(path: str) -> dict:
 
 
 def split_long_args(run_cmd: list[str]) -> tuple[list[str], dict]:
-    """Run tokens with each one over MAX_ARG_CHARS replaced by a placeholder, and the env carrying them."""
+    """Run tokens with each long one replaced by a placeholder, and the env carrying them.
+
+    A token that itself starts with the placeholder prefix is carried the same way, so the job
+    script, which decodes each token once, never mistakes a literal for a placeholder.
+    """
     tokens, env = [], {}
     for token in run_cmd:
-        if len(token) > MAX_ARG_CHARS:
+        if len(token) > MAX_ARG_CHARS or token.startswith(LONG_ARG_PREFIX):
             name = f"BFM_LONG_ARG_{len(env)}"
             env[name] = token
             token = LONG_ARG_PREFIX + name
@@ -143,8 +150,7 @@ def split_long_args(run_cmd: list[str]) -> tuple[list[str], dict]:
 def job_env(job: dict) -> list[dict]:
     """The planned envVars, the git fix and any long run tokens; config values for those keys are replaced."""
     long_env = split_long_args(job["run_cmd"])[1]
-    env = {e["name"]: e["value"] for e in job["envVars"]
-           if e["name"] not in GIT_SAFE_ENV and not e["name"].startswith("BFM_LONG_ARG_")}
+    env = {e["name"]: e["value"] for e in job["envVars"] if e["name"] not in GIT_SAFE_ENV}
     return [{"name": k, "value": v} for k, v in {**env, **GIT_SAFE_ENV, **long_env}.items()]
 
 

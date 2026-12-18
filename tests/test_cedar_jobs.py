@@ -165,6 +165,14 @@ class CedarJobsTests(unittest.TestCase):
         out = subprocess.run(["bash", "-c", script, "bash", *tokens], env=run_env,
                              capture_output=True, text=True, check=True).stdout
         self.assertEqual(out.splitlines()[-3:], [f"<{long}>", "<seed=0>", f"<{long}x>"])
+        # a short literal that looks like a placeholder is carried too, and comes back unchanged
+        tokens, env = lj.split_long_args(["a", "@env:BFM_LONG_ARG_0"])
+        self.assertEqual(tokens, ["a", "@env:BFM_LONG_ARG_0"])
+        self.assertEqual(env, {"BFM_LONG_ARG_0": "@env:BFM_LONG_ARG_0"})
+        out = subprocess.run(["bash", "-c", script, "bash", *tokens], env={**run_env, **env},
+                             capture_output=True, text=True, check=True).stdout
+        self.assertEqual(out.splitlines()[-2:], ["<a>", "<@env:BFM_LONG_ARG_0>"])
+        self.refused(JOB + "  BFM_LONG_ARG_0: reserved\n")
 
     def test_spread_placement_gives_each_job_one_cluster_in_turn(self):
         jobs = self.plan()["sessions"]
