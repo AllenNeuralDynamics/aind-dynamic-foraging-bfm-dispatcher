@@ -141,6 +141,12 @@ class CedarJobsTests(unittest.TestCase):
         self.assertIn("<a=b c>\n<x=$HOME>", out)
         self.assertTrue(run.is_dir())
         self.assertNotIn("CEDAR_OUTPUTS_DIR", lj.JOB_SCRIPT)     # /output is a bucket mount on AWS
+        # no output folder, no run: the entrypoint is never reached
+        (root / "ro").write_text("a file, not a folder")
+        bad = subprocess.run(["bash", "-c", lj.JOB_SCRIPT.replace(lj.RUN_ROOT, str(root / "ro")), "bash", "python"],
+                             env=env, capture_output=True, text=True)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertNotIn("OUT=", bad.stdout)
 
     def test_long_tokens_travel_in_env_and_come_back_verbatim(self):
         long = "data.subject_ids=[" + ",".join(str(700000 + i) for i in range(700)) + "]"
@@ -173,6 +179,7 @@ class CedarJobsTests(unittest.TestCase):
                              capture_output=True, text=True, check=True).stdout
         self.assertEqual(out.splitlines()[-2:], ["<a>", "<@env:BFM_LONG_ARG_0>"])
         self.refused(JOB + "  BFM_LONG_ARG_0: reserved\n")
+        self.refused(JOB.replace("wandb-api-key-neuraldynamics: WANDB_API_KEY", "some-secret: BFM_LONG_ARG_0"))
 
     def test_spread_placement_gives_each_job_one_cluster_in_turn(self):
         jobs = self.plan()["sessions"]

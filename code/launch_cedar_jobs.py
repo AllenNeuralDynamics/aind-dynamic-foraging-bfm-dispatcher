@@ -75,8 +75,8 @@ MAX_ARG_CHARS = 3000
 LONG_ARG_PREFIX = "@env:"
 JOB_SCRIPT = (f'export BFM_OUTPUT_DIR="{RUN_ROOT}/$WANDB_RUN_ID" BFM_RESUMABLE_OUTPUT_DIR="{RUN_ROOT}/$WANDB_RUN_ID" && '
               'mkdir -p "$BFM_OUTPUT_DIR" && { cd /scratch 2>/dev/null || true; } && '
-              f'args=(); for a in "$@"; do case "$a" in {LONG_ARG_PREFIX}BFM_LONG_ARG_*) v="${{a#{LONG_ARG_PREFIX}}}"; '
-              'args+=("${!v}");; *) args+=("$a");; esac; done && '
+              f'{{ args=(); for a in "$@"; do case "$a" in {LONG_ARG_PREFIX}BFM_LONG_ARG_*) v="${{a#{LONG_ARG_PREFIX}}}"; '
+              'args+=("${!v}");; *) args+=("$a");; esac; done; } && '
               'exec bash "$BFM_ROOT/aind-dynamic-foraging-bfm-wrapper/beaker/entrypoint.sh" "${args[@]}"')
 RECORD_NAME = "cedar_launch.json"
 RENDERED_NAME = "cedar_jobs_submitted.yaml"
@@ -122,9 +122,10 @@ def load_job_config(path: str) -> dict:
                  f"per job, in turn); got {cfg['placement']!r}")
     cfg.setdefault("secrets", {})
     cfg.setdefault("env", {})
-    reserved = sorted(k for k in (cfg["env"] or {}) if str(k).startswith("BFM_LONG_ARG_"))
+    reserved = sorted(str(k) for k in [*(cfg["env"] or {}), *(cfg["secrets"] or {}).values()]
+                      if str(k).startswith("BFM_LONG_ARG_"))
     if reserved:
-        sys.exit(f"[cedar] {path} env sets {reserved}; BFM_LONG_ARG_* is reserved for the launcher's long arguments")
+        sys.exit(f"[cedar] {path} env or secrets set {reserved}; BFM_LONG_ARG_* is reserved for the launcher's long arguments")
     missing_refs = sorted(REF_KEYS - set(cfg["env"] or {}))
     if missing_refs:
         sys.exit(f"[cedar] {path} env is missing {missing_refs}; the launcher pins each to a full SHA")
