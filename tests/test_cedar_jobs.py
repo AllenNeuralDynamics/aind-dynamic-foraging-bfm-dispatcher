@@ -141,6 +141,54 @@ class CedarJobsTests(unittest.TestCase):
         self.assertIn("<a=b c>\n<x=$HOME>", out)
         self.assertTrue(run.is_dir())
         self.assertNotIn("CEDAR_OUTPUTS_DIR", lj.JOB_SCRIPT)     # /output is a bucket mount on AWS
+        # no output folder, no run: the entrypoint is never reached
+        (root / "ro").write_text("a file, not a folder")
+        bad = subprocess.run(["bash", "-c", lj.JOB_SCRIPT.replace(lj.RUN_ROOT, str(root / "ro")), "bash", "python"],
+                             env=env, capture_output=True, text=True)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertNotIn("OUT=", bad.stdout)
+
+    def test_long_tokens_travel_in_env_and_come_back_verbatim(self):
+        long = "data.subject_ids=[" + ",".join(str(700000 + i) for i in range(700)) + "]"
+        job = dict(self.plan()["sessions"][0])
+        job["run_cmd"] = job["run_cmd"][:3] + [long, "seed=0", long + "x"]
+        cmd = lj.create_command(self.cfg, job)
+        args = [t[len("--arg="):] for t in cmd if t.startswith("--arg=")]
+        self.assertTrue(all(len(a) <= lj.MAX_ARG_CHARS for a in args if a != lj.JOB_SCRIPT))
+        self.assertIn("@env:BFM_LONG_ARG_0", args)
+        self.assertIn("@env:BFM_LONG_ARG_1", args)
+        env = dict(cmd[i + 1].split("=", 1) for i, t in enumerate(cmd) if t == "--env")
+        self.assertEqual(env["BFM_LONG_ARG_0"], long)
+        # the job script restores them in order
+        root = Path(self.tmp.name)
+        entry = root / "bfm" / "aind-dynamic-foraging-bfm-wrapper" / "beaker" / "entrypoint.sh"
+        entry.parent.mkdir(parents=True)
+        entry.write_text('printf "<%s>\\n" "$@"\n')
+        script = lj.JOB_SCRIPT.replace(lj.RUN_ROOT, str(root / "runs"))
+        run_env = {**os.environ, "WANDB_RUN_ID": "r", "BFM_ROOT": str(root / "bfm"),
+                   "BFM_LONG_ARG_0": long, "BFM_LONG_ARG_1": long + "x"}
+        tokens = lj.split_long_args(job["run_cmd"])[0]
+        out = subprocess.run(["bash", "-c", script, "bash", *tokens], env=run_env,
+                             capture_output=True, text=True, check=True).stdout
+        self.assertEqual(out.splitlines()[-3:], [f"<{long}>", "<seed=0>", f"<{long}x>"])
+        # a short literal that looks like a placeholder is carried too, and comes back unchanged
+        tokens, env = lj.split_long_args(["a", "@env:BFM_LONG_ARG_0"])
+        self.assertEqual(tokens, ["a", "@env:BFM_LONG_ARG_0"])
+        self.assertEqual(env, {"BFM_LONG_ARG_0": "@env:BFM_LONG_ARG_0"})
+        out = subprocess.run(["bash", "-c", script, "bash", *tokens], env={**run_env, **env},
+                             capture_output=True, text=True, check=True).stdout
+        self.assertEqual(out.splitlines()[-2:], ["<a>", "<@env:BFM_LONG_ARG_0>"])
+        self.refused(JOB + "  BFM_LONG_ARG_0: reserved\n")
+        self.refused(JOB.replace("wandb-api-key-neuraldynamics: WANDB_API_KEY", "some-secret: BFM_LONG_ARG_0"))
+
+    def test_spread_placement_gives_each_job_one_cluster_in_turn(self):
+        jobs = self.plan()["sessions"]
+        self.assertEqual(lj.job_clusters(self.cfg, jobs[0]), self.cfg["clusters"])     # default: Cedar picks
+        self.job_file.write_text(JOB + "placement: spread\n")
+        cfg = lj.load_job_config(str(self.job_file))
+        self.assertEqual([lj.job_clusters(cfg, j) for j in jobs],
+                         [[cfg["clusters"][0]], [cfg["clusters"][1]]])
+        self.refused(JOB + "placement: free-gpus\n")
 
     def test_create_job_fails_loudly_and_job_info_reads_id_and_cluster(self):
         job = self.plan()["sessions"][0]

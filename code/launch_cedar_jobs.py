@@ -68,9 +68,16 @@ GIT_SAFE_ENV = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory", "
 # there is Lustre (POSIX). The folder is the same for every attempt of the job, and for a new
 # job that reuses the run id.
 RUN_ROOT = "/workspace/bfm-runs"
+# Cedar refuses a job argument longer than 4096 characters (e.g. a data.subject_ids list of ~600
+# mice). Such a token travels in the env var BFM_LONG_ARG_<k>, and the argument list carries the
+# placeholder @env:BFM_LONG_ARG_<k>, which the job script swaps back before the run starts.
+MAX_ARG_CHARS = 3000
+LONG_ARG_PREFIX = "@env:"
 JOB_SCRIPT = (f'export BFM_OUTPUT_DIR="{RUN_ROOT}/$WANDB_RUN_ID" BFM_RESUMABLE_OUTPUT_DIR="{RUN_ROOT}/$WANDB_RUN_ID" && '
               'mkdir -p "$BFM_OUTPUT_DIR" && { cd /scratch 2>/dev/null || true; } && '
-              'exec bash "$BFM_ROOT/aind-dynamic-foraging-bfm-wrapper/beaker/entrypoint.sh" "$@"')
+              f'{{ args=(); for a in "$@"; do case "$a" in {LONG_ARG_PREFIX}BFM_LONG_ARG_*) v="${{a#{LONG_ARG_PREFIX}}}"; '
+              'args+=("${!v}");; *) args+=("$a");; esac; done; } && '
+              'exec bash "$BFM_ROOT/aind-dynamic-foraging-bfm-wrapper/beaker/entrypoint.sh" "${args[@]}"')
 RECORD_NAME = "cedar_launch.json"
 RENDERED_NAME = "cedar_jobs_submitted.yaml"
 
@@ -110,18 +117,42 @@ def load_job_config(path: str) -> dict:
     if cfg.setdefault("image_from", "workspace") != "workspace":
         sys.exit(f"[cedar] image_from {cfg['image_from']!r} is not supported: the launch record resolves the "
                  "image digest in the workspace registry only; push the image to the workspace")
+    if cfg.setdefault("placement", "cedar") not in ("cedar", "spread"):
+        sys.exit(f"[cedar] placement must be cedar (Cedar picks among the clusters) or spread (one cluster "
+                 f"per job, in turn); got {cfg['placement']!r}")
     cfg.setdefault("secrets", {})
     cfg.setdefault("env", {})
+    reserved = sorted(str(k) for k in [*(cfg["env"] or {}), *(cfg["secrets"] or {}).values()]
+                      if str(k).startswith("BFM_LONG_ARG_"))
+    if reserved:
+        sys.exit(f"[cedar] {path} env or secrets set {reserved}; BFM_LONG_ARG_* is reserved for the launcher's long arguments")
     missing_refs = sorted(REF_KEYS - set(cfg["env"] or {}))
     if missing_refs:
         sys.exit(f"[cedar] {path} env is missing {missing_refs}; the launcher pins each to a full SHA")
     return cfg
 
 
+def split_long_args(run_cmd: list[str]) -> tuple[list[str], dict]:
+    """Run tokens with each long one replaced by a placeholder, and the env carrying them.
+
+    A token that itself starts with the placeholder prefix is carried the same way, so the job
+    script, which decodes each token once, never mistakes a literal for a placeholder.
+    """
+    tokens, env = [], {}
+    for token in run_cmd:
+        if len(token) > MAX_ARG_CHARS or token.startswith(LONG_ARG_PREFIX):
+            name = f"BFM_LONG_ARG_{len(env)}"
+            env[name] = token
+            token = LONG_ARG_PREFIX + name
+        tokens.append(token)
+    return tokens, env
+
+
 def job_env(job: dict) -> list[dict]:
-    """The planned envVars plus the git fix; a config value for a git key is replaced."""
+    """The planned envVars, the git fix and any long run tokens; config values for those keys are replaced."""
+    long_env = split_long_args(job["run_cmd"])[1]
     env = {e["name"]: e["value"] for e in job["envVars"] if e["name"] not in GIT_SAFE_ENV}
-    return [{"name": k, "value": v} for k, v in {**env, **GIT_SAFE_ENV}.items()]
+    return [{"name": k, "value": v} for k, v in {**env, **GIT_SAFE_ENV, **long_env}.items()]
 
 
 def create_command(cfg: dict, job: dict) -> list[str]:
@@ -133,7 +164,7 @@ def create_command(cfg: dict, job: dict) -> list[str]:
     """
     cmd = [CEDAR, "job", "create", job["name"], "--workspace-name", cfg["workspace"],
            "--image", str(cfg["image"]), "--image-from", str(cfg["image_from"])]
-    for cluster in cfg["clusters"]:
+    for cluster in job_clusters(cfg, job):
         cmd += ["--cluster-name", str(cluster)]
     cmd += ["--gpu", str(cfg["gpu"]), "--cpu", str(cfg["cpu"]), "--ram", str(cfg["ram"]),
             "--priority", cfg["priority"], "--max-runtime", str(cfg["max_runtime"]),
@@ -143,8 +174,20 @@ def create_command(cfg: dict, job: dict) -> list[str]:
     for item in job_env(job):
         cmd += ["--env", f"{item['name']}={item['value']}"]
     cmd += ["--command", "bash", "--arg=-c", f"--arg={JOB_SCRIPT}", "--arg=bash"]
-    cmd += [f"--arg={token}" for token in job["run_cmd"]]
+    cmd += [f"--arg={token}" for token in split_long_args(job["run_cmd"])[0]]
     return cmd
+
+
+def job_clusters(cfg: dict, job: dict) -> list[str]:
+    """Clusters one job may run on: all listed (Cedar picks), or one per job in turn with placement: spread.
+
+    Cedar fixes a job's cluster at create and picks by tenant preference, not by free GPUs, so
+    with several clusters listed it can queue every job on a full cluster while another is idle.
+    """
+    if cfg["placement"] == "spread":
+        index = int(job["name"].rsplit("-", 1)[1])          # names are <variant>-<launch_id>-<k>
+        return [cfg["clusters"][index % len(cfg["clusters"])]]
+    return list(cfg["clusters"])
 
 
 def create_job(cfg: dict, job: dict, run=subprocess.run) -> None:
