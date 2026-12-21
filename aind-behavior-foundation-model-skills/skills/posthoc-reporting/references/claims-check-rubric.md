@@ -9,7 +9,7 @@ novelty, or propose analyses; that is the separate domain review.
 ## How to run it (for the writing session)
 
 Launch a **new** agent with the Agent tool (`subagent_type: "general-purpose"`). Run it on
-**Opus 5.5 at high effort** (`model: "opus"`, `effort: "high"`); the blind test that
+**Opus 5.6 at high effort** (`model: "opus"`, `effort: "high"`); the blind test that
 measured its catch rate used Opus, and other models are untested. Never
 `"fork"`: a fork inherits the writing conversation. Pass this file as its instructions,
 tell it to use read-only tools only **except one output file whose path you name** (in the
@@ -116,7 +116,7 @@ writing session reads the file, and the record copies it unchanged.
   "report_digest": "<sha256 of the report file>",
   "inputs_digest": "<sha256 of the JSON object {role/path: sha256} for the starting points and every file a verdict cites, keys sorted; role is current, last_live or upstream>",
   "rubric_version": "claims-check/4 @ <dispatcher sha>",
-  "model": "claude-opus-5-5, effort high",
+  "model": "claude-opus-5-6, effort high",
   "commit": "<studies commit the checkout was pinned to>",
   "claims": [
     {"id": "Claim1", "verdict": "supported | overstated | contradicted | cant_verify",
