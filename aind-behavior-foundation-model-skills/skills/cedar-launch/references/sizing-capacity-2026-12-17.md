@@ -52,7 +52,9 @@ both H and D, roughly as their product.
 ## 4. Counting capacity
 
 - `cedar cluster usage <cluster>` lags or under-counts our own jobs (it showed `neuraldynamics
-  0.09` while 21 of our jobs ran on usw2d). Count ours with
+  0.09` while 21 of our jobs ran on usw2d) because it is an average over `--window` (default 24 h),
+  not current use; on 2026-12-20 it showed neuraldynamics 41 of usw2d's 40 GPUs while ~20 were
+  free. Count ours with
   `cedar job list --workspace-name dfbfm --all` (the default page is 20 rows, so without `--all`
   counts are wrong) and the hardware with
   `cedar cluster nodes list --cluster-name <c> --all --include-metrics` (usw2d: 5 batch nodes × 8
@@ -63,6 +65,12 @@ both H and D, roughly as their product.
 - Cedar picks a cluster by tenant preference, not by free GPUs, and fixes it at create: with both
   H200 clusters listed, all 60 grid jobs went to the full aws-h200 while usw2d had idle GPUs. Pin
   the cluster per job file, or use `placement: spread`.
+- It happened again on 2026-12-20 (study 21 scoring, a hand-run `cedar job create` copied from the
+  skill's recipe, which then listed both clusters): 44 of 45 jobs went to aws-h200, whose batch
+  queue was full (pod events: `OverLimit: cedar-octo-hub-usw2-aws-h200 quota has reached the
+  allowable limit of GPUs. Limit is 8 GPUs, currently 8 GPUs allocated`), and 31 waited ~2 h while
+  usw2d had idle H200s. Stopped and recreated on usw2d only, a test job started in 5 s and 27 of
+  the other 30 at once (`studies/21-gru-main-model/variants/crossfit-scoring/notes.md`).
 
 ## 5. Concurrency: there is no cap
 
