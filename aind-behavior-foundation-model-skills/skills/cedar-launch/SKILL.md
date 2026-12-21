@@ -57,14 +57,16 @@ user asks for one. Update the CLI with `curl -fsSL https://api.cedarai.org/insta
 ```bash
 cedar job create <new-name> --workspace-name dfbfm \
   --image dfbfm-wrapper:20261109-wf390d4f --image-from workspace \
-  --cluster-name octo.hub-usw2-aws-h200-usw2d --cluster-name octo.hub-usw2-aws-h200 \
+  --cluster-name octo.hub-usw2-aws-h200-usw2d \
   --gpu 1 --cpu gpu-share --ram gpu-share --priority normal --max-runtime 1h \
   --env GIT_CONFIG_COUNT=1 --env GIT_CONFIG_KEY_0=safe.directory --env GIT_CONFIG_VALUE_0=* \
   --command bash --arg=-c \
   --arg 'exec bash /opt/bfm/aind-dynamic-foraging-bfm-wrapper/cedar/smoke.sh'
 ```
 
-- `--cluster-name` repeats; Cedar drops clusters that cannot run the job and picks one.
+- **Give one `--cluster-name`**, the one with free GPUs ("Size, place and count"). The flag repeats, but
+  Cedar fixes a job's cluster at create, by tenant preference rather than free GPUs, and never moves
+  a queued job.
 - `--cpu/--ram gpu-share` takes the GPU's share of the node: 23.7 CPU / 249.5 GiB (`255483Mi`) on an H200.
   That is too little for the largest GRU runs (H256, D=614: RSS ~254 GB → OOM-killed, exit 137).
   **An OOM kill is not retried: the job ends FAILED.** An explicit `--cpu 24 --ram 370Gi` is
@@ -86,14 +88,21 @@ cedar job create <new-name> --workspace-name dfbfm \
 1. **Host RAM limits a job, not GPU memory.** Size `ram` to ~1.3× the run's peak host RSS (table
    by width and number of mice in the reference): above the GPU share (249.5 GiB) strands GPUs
    on the node, below it packs denser. Split a grid into launches by memory class.
-2. **Pin the cluster** (per job file, or `placement: spread`); Cedar's own pick ignores free GPUs.
+2. **Find free GPUs, then pin the cluster** (per job file, or `placement: spread`); Cedar's own pick
+   ignores free GPUs. Create one job on the cluster you choose; if it is `RUNNING` within a minute,
+   put the launch there, and send what exceeds its free GPUs to the other cluster explicitly.
+   `octo.hub-usw2-aws-h200` has one batch node, so its batch queue holds at most 8 GPUs in total.
 3. **Count with `cedar job list --workspace-name dfbfm --all`** and
-   `cedar cluster nodes list --cluster-name <c> --all --include-metrics`; `cluster usage` lags for
-   our own jobs.
+   `cedar cluster nodes list --cluster-name <c> --all --include-metrics`. `cluster usage` is a
+   24-hour average (`--window`), not free GPUs now.
 4. **There is no concurrency cap**: queued jobs take every GPU that frees. Agree with the user how
    many to queue; holding jobs back means a sign-in per wave.
 5. **Moving or re-sizing queued jobs** = stop (nothing lost while QUEUED), resubmit as a new launch
    with a narrowed copy of the sweep, and write an intervention record.
+6. **Check placement after a launch and at every status check.** A job `QUEUED` on one cluster
+   while the other has room wastes GPUs; move it (rule 5). `cedar job pod-events <name>` says why
+   it waits: `OverLimit ... Limit is 8 GPUs` (that cluster's queue is full) or `no node could be
+   found` (no node fits its request).
 
 ## Watch a job
 
@@ -105,7 +114,7 @@ cedar job pod-events <name>                # image pull, scheduling
 cedar job logs <name> [-f]                 # stdout of every attempt
 cedar job attempts <name>                  # node, times and exit code per attempt
 cedar job stop <name>
-cedar cluster usage <cluster>              # GPUs allotted vs used per division
+cedar cluster usage <cluster>              # allotment vs 24 h average use per division (not free GPUs)
 ```
 
 A sign-in expires in about 78 minutes, so poll from a background loop that ends with the job,
