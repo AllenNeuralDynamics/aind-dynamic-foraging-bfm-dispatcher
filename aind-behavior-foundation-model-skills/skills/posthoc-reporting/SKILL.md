@@ -175,7 +175,7 @@ check's call.
 findings come from (r1's only blocking finding was in a caveat written while fixing the run
 before). A comparison that must stay goes into a producer-written block.
 
-- Launch a **new** agent with the Agent tool (general-purpose, Opus 5.5 at high effort),
+- Launch a **new** agent with the Agent tool (general-purpose, Opus 5.6 at high effort),
   read-only, with
   `references/claims-check-rubric.md`. **Never `subagent_type: "fork"`:** a fork inherits
   the writing conversation, and the point is a reader who did not write the report.
