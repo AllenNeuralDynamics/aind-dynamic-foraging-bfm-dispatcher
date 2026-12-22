@@ -191,8 +191,10 @@ re-run gets that record's findings with your severity and answer, the word diff 
 since the commit it checked, and the files it read that changed since (the Action builds this;
 by hand, give the same, see the rubric's "How to run it"). It checks each `Fixed` answer
 (`fix_checks`), reviews changed text in full, and raises only High-class findings on unchanged
-text. A finding you answered keeps your severity unless its sentence or source changed. The
-record still lists every file the previous record read, so it goes stale on them.
+text. A finding you answered keeps your severity unless its sentence or source changed. The new
+record carries the previous record's files forward in the same sections (evidence under
+`inputs`, code and reading context recorded but not checked), so a changes-only review that
+cites fewer files still goes stale when that evidence changes.
 
 - Launch a **new** agent with the Agent tool (general-purpose, Opus 5.6 at high effort),
   read-only, with

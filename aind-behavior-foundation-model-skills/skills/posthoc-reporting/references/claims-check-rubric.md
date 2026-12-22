@@ -98,7 +98,7 @@ are the ones GitHub Copilot uses in its review summary, so both reviews of a PR 
 | Severity | Meaning | Typical findings |
 |---|---|---|
 | `High` | The report must not go live as it stands | a value that is not the quantity its claim names (C0); a claim contradicted or overstated (C1/C2); a wrong or unsourced number (C3); an estimand mix-up that changes what a claim means (C6); a verdict that contradicts its table (C9) |
-| `Medium` | Would change how a reader reads a claim; someone must decide | a missing caveat that changes how a reader takes a claim's value, direction or n (C5); a number without n or uncertainty (C7); a C6 in prose that leaves the claims' meaning intact; a changed claim with no CHANGELOG entry (C8); a `cant_verify` |
+| `Medium` | Would change how a reader reads a claim; someone must decide | a missing caveat that changes how a reader takes a claim's value, direction or n (C5); a number without n or uncertainty (C7); a C6 in prose outside a caveat that leaves the claims' meaning intact; a caveat sentence's scope (C6) that changes how a reader takes a claim's value, direction or n; a changed claim with no CHANGELOG entry (C8); a `cant_verify` |
 | `Low` | Does not change what a claim means | a stale sentence outside the claims (C4); a missing caveat, or a caveat sentence's scope (C5, C6), that leaves every claim's value, direction and n as a reader takes them; a label or wording that is unclear but not wrong |
 
 The table gives defaults; choose by the effect on the reader, and say why in the finding when
@@ -119,15 +119,17 @@ count never reaches zero; the first run was the full read.
   partly", "note": "..."}`. A fix that did not work (or worked in part) is also a finding again,
   with `"prior"` naming the old id and the old severity.
 - **Changed text gets the full rubric.** A sentence with a changed word in the word diff
-  (`[-old-]{+new+}`), and any text that rests on a changed input, is checked like a first run.
+  (`[-old-]{+new+}`), and any sentence that rests on an input the brief lists as changed, is
+  checked like a first run.
 - **Unchanged text gets only High-class findings:** a value that is not its claim's quantity
   (C0), a claim contradicted or overstated (C1/C2), a wrong number (C3), a verdict that
-  contradicts its table (C9). Do not raise a Medium or Low on a sentence the word diff leaves
-  unchanged.
+  contradicts its table (C9). Unchanged means both: no changed word in the sentence, and no
+  changed input under it. Do not raise a new Medium or Low on such a sentence. A previous
+  finding whose `Fixed` answer did not work is not new: raise it again (below).
 - **Severity stays.** A finding on a sentence a previous finding raised, and that was answered,
   keeps that finding's severity (the `severity` the brief gives: the first author's level) unless
-  the sentence or its cited source changed; name it in `"prior"`. A `Won't fix` with an unchanged
-  sentence is not raised again.
+  the sentence or its cited source changed; name it in `"prior"`. A `Won't fix` is not raised
+  again while both its sentence and its cited source are unchanged.
 - Every claim still gets its C1 verdict and C0 trace: they read the values, which a changed input
   can move.
 
