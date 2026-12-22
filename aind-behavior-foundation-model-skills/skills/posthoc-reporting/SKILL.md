@@ -160,8 +160,9 @@ run on the final text, then one re-run after fixes: usually two runs.
    goes in now, before the check, so the check reads the final text.
 4. **Claims check.** Add the `claims-check` label to the PR (the studies Claims check Action runs
    it and commits the record), or run it by hand as below.
-5. **Fix every High and Medium finding**, answer every finding in the record, then **one re-run**
-   (label again). Low findings may be closed with a reason.
+5. **Fix every High and Medium finding**, answer every finding in the record, do the **author
+   check** below, then **one re-run** (label again). Low findings may be closed with a reason.
+   The re-run reviews only what changed (re-run mode, below).
 6. **The first author sorts the findings and gives the go-ahead.** They may move a finding to
    another severity (the record's `Severity` column); they edit no text except to fix a High.
 
@@ -175,6 +176,26 @@ check's call.
 findings come from (r1's only blocking finding was in a caveat written while fixing the run
 before). A comparison that must stay goes into a producer-written block.
 
+**Author check before a re-run** (study 21, #206: run 3 raised two Mediums in text that run 2's
+fixes had written, and one fixed sentence lived on in sibling reports):
+
+1. Fixes delete or narrow text; a new sentence is the exception and needs a source.
+2. List every hand-written sentence added or changed since the last record
+   (`git diff --word-diff=plain <record's commit>..HEAD -- <report>`) and check each against
+   the file or pointer it rests on.
+3. Search the study's other reports (and any report that copied the sentence) for each changed
+   sentence, and fix every copy in the same commit.
+
+**Re-run mode (`claims-check/5`).** When the PR already has a record for the report, the
+re-run gets that record's findings with your severity and answer, the word diff of the report
+since the commit it checked, and the files it read that changed since (the Action builds this;
+by hand, give the same, see the rubric's "How to run it"). It checks each `Fixed` answer
+(`fix_checks`), reviews changed text in full, and raises only High-class findings on unchanged
+text. A finding you answered keeps your severity unless its sentence or source changed. The new
+record carries the previous record's files forward in the same sections (evidence under
+`inputs`, code and reading context recorded but not checked), so a changes-only review that
+cites fewer files still goes stale when that evidence changes.
+
 - Launch a **new** agent with the Agent tool (general-purpose, Opus 5.6 at high effort),
   read-only, with
   `references/claims-check-rubric.md`. **Never `subagent_type: "fork"`:** a fork inherits
@@ -183,7 +204,7 @@ before). A comparison that must stay goes into a producer-written block.
   report, the diff against its last live version and the claim values at both commits. It
   follows the report's references itself. Commit messages, PR threads and notes are not
   evidence; the CHANGELOG is claims to check. Guards are in the rubric. Name **one output file** (scratch,
-  not the repository): the rubric (`claims-check/4`) has it write its JSON + summary there,
+  not the repository): the rubric (`claims-check/5`) has it write its JSON + summary there,
   give every finding an id (`finding`, e.g. `C3.1`), its check (`item`, C0–C9) and a `severity`
   (High / Medium / Low), and reply with only the path and counts.
 - **Commit a record of every run** (studies#160) with `studies/util/claims_check.py`
@@ -202,7 +223,7 @@ before). A comparison that must stay goes into a producer-written block.
   not; put the same answers in the record's responses.
 - **`make validate` enforces that the record is current and answered.** A live report with no
   record is an error; a record whose report content or inputs changed is a warning (CI fails);
-  a claims-check/4 record with a finding id missing from its answers table fails a live report.
+  a claims-check/4 or later record with a finding id missing from its answers table fails a live report.
   So after fixing the findings, run the check again on the fixed report and commit a second
   record before draft → live. Changing only `status` or `prose_reviewed` does not make a
   record stale, and neither does a change to code alone: `.py` files are recorded under `code`,
@@ -213,7 +234,7 @@ before). A comparison that must stay goes into a producer-written block.
   the quantity its claim names (C0), a claim contradicted or overstated (C1/C2), a wrong or
   unsourced number (C3), an estimand mix-up that changes what a claim means (C6), a verdict that
   contradicts its table (C9)) and **Medium** findings (a missing caveat, a number without n or
-  uncertainty, a changed claim with no CHANGELOG entry). If the re-run raises a new High or Medium,
+  uncertainty, a changed claim with no CHANGELOG entry; a missing caveat is Medium only if it changes how a reader takes a claim's value, direction or n). If the re-run raises a new High or Medium,
   fix it and run once more (the third record); leaving a Medium unfixed instead needs the first
   author's explicit exception, with the reason in its answer row and a linked issue. A new Low is
   answered in the record without another run. **Low** findings (wording, a stale sentence outside the claims) may be closed as won't-fix,
