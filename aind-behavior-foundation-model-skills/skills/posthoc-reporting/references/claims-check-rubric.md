@@ -126,9 +126,11 @@ count never reaches zero; the first run was the full read.
   contradicts its table (C9). Unchanged means both: no changed word in the sentence, and no
   changed input under it. Do not raise a new Medium or Low on such a sentence. A previous
   finding whose `Fixed` answer did not work is not new: raise it again (below).
-- **Severity stays.** A finding on a sentence a previous finding raised, and that was answered,
-  keeps that finding's severity (the `severity` the brief gives: the first author's level) unless
-  the sentence or its cited source changed; name it in `"prior"`. A `Won't fix` is not raised
+- **Severity stays.** A finding that repeats a previous, answered finding (same check, same
+  sentence, same reason) keeps that finding's severity (the `severity` the brief gives: the first
+  author's level) unless the sentence or its cited source changed, and names it in `"prior"`.
+  This overrides the Severity table's defaults. A different issue on the same sentence is not a
+  repeat: it gets no `"prior"` and is judged on its own (on unchanged text, only High-class). A `Won't fix` is not raised
   again while both its sentence and its cited source are unchanged.
 - Every claim still gets its C1 verdict and C0 trace: they read the values, which a changed input
   can move.
