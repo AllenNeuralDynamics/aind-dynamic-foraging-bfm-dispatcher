@@ -117,7 +117,8 @@ count never reaches zero; the first run was the full read.
 - **Check each fix.** For every previous finding answered `Fixed`, say whether the change did
   what the answer says: one `fix_checks` entry, `{"prior": "C5.1", "status": "fixed | not_fixed |
   partly", "note": "..."}`. A fix that did not work (or worked in part) is also a finding again,
-  with `"prior"` naming the old id and the old severity.
+  with `"prior"` naming the old id and the old severity, even though the attempted fix changed
+  the sentence: the problem is the same one.
 - **Changed text gets the full rubric.** A sentence with a changed word in the word diff
   (`[-old-]{+new+}`), and any sentence that rests on an input the brief lists as changed, is
   checked like a first run.
