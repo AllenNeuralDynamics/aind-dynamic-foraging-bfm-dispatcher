@@ -57,12 +57,18 @@ cannot manage tokens. A token lives at most 90 days; `cedar token list` shows it
 - Never print a token's secret, put it in a repo, a log or a chat.
 - `cedar token create/list/revoke` need the interactive sign-in: unset the token for those calls
   (`env -u CEDAR_TOKEN cedar ...`).
-- Rotate before expiry: create the new token, write it to a new file, check `cedar auth whoami`,
-  swap the file, then `cedar token revoke` the old id.
-- Device-code fallback (token missing or expired): start `echo | ~/.cedar/cedar auth login > log 2>&1 &`
-  in the background, give the user the one-time code from the log and
-  https://login.microsoft.com/device; a login typed by the user from chat hangs. Start one only when
-  the user asks.
+- Rotate before expiry: create the new token and write it to a new file. Check the NEW token, not
+  the exported one: `CEDAR_TOKEN="$(cat <new file>)" cedar auth whoami`. Then swap the file.
+  Swapping does not change shells that are already running: every shell, monitor loop and Claude
+  session started before the swap still holds the old value. Restart them (or re-export from the
+  file) before you `cedar token revoke` the old id, or they lose access at the revoke.
+- Device-code fallback (token missing or expired): an expired `CEDAR_TOKEN` stays exported and the
+  CLI keeps using it, even after a device-code sign-in. So first move the token file away (then
+  `~/.bashrc` stops exporting it in new shells) and run every Cedar call with
+  `env -u CEDAR_TOKEN` (or `unset CEDAR_TOKEN` in that shell). Start the sign-in with
+  `echo | env -u CEDAR_TOKEN ~/.cedar/cedar auth login > log 2>&1 &` in the background, give the
+  user the one-time code from the log and https://login.microsoft.com/device; a login typed by the
+  user from chat hangs. Start one only when the user asks.
 
 Update the CLI with `curl -fsSL https://api.cedarai.org/install.sh | sh -s -- -y --no-modify-path`
 (`-y`: no terminal).
