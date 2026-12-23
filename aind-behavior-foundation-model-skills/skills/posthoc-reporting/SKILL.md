@@ -62,29 +62,52 @@ Every report has these sections, in this order. `make new-report` writes them; t
 template is in `references/report-contracts.md`.
 
 1. `# r<n> — <the finding in a few words>`. The title states the result, not the topic.
-   (The checker prints a note, never a CI failure, when the title or one of the eight `##`
-   sections below is missing or out of order; extra `##` sections between them are allowed.)
-2. `## Question`: one sentence, and why it matters.
-3. `## Answer`: numbered claims `Claim 1`, `Claim 2`, …, one sentence each. They summarise
+   (The checker prints a note, never a CI failure, when the title or one of the seven `##`
+   sections below is missing or out of order, or a claim section lacks its block or its
+   caveats; extra `##` sections between them are allowed.)
+2. `## Question`: the question in one or two sentences, why it matters, and what a reader needs
+   to follow the report.
+3. `## Answer`: first the high-level answer to the question in a few sentences, then numbered
+   claims `Claim 1`, `Claim 2`, …, one line each, not too detailed. They summarise
    the report's argument at a high level: the headline first, then what supports it, then
    what limits it. Never in the order the analysis was done, and never one claim per
    figure by default. Merge claims that make the same point at different settings (for
    example "decoding works at K = 3" and "decoding works at K = 2–10" are one claim).
    About five at most; more claims need a new report. ("Claim", not "finding": a finding is
    what a review raises.)
-4. `## Methods`: a script-written facts block (mice, sessions, split, seeds, model
-   versions, interval type) read from the frozen inputs, then prose on the approach. An
-   approach that the study's reports share lives once in the study README; the report
-   says "as in the study methods, except …".
-5. `## Results`: one `### Claim k — <the claim>` subsection per claim, each with its own
-   `result-N` block. Figure first, then table, then prose. Figures are numbered on their own
+4. `## Methods`: only what every claim shares: a script-written facts block (mice, sessions,
+   split, seeds, model versions, interval type) read from the frozen inputs, then prose on the
+   shared approach. An approach that the study's reports share lives once in the study README;
+   the report says "as in the study methods, except …". A method only one claim uses goes
+   under that claim.
+5. `## Results`: one `### Claim k — <the claim, in full>` section per claim, so a reader can
+   judge each claim in one place. In order:
+   - **Why and how.** Why the claim is asked, and the method specific to it (the comparison,
+     the subset, the test), in plain words.
+   - its `result-k` block (producer-written): every figure that supports the claim, each with
+     its legend (what is plotted, n, interval type), then any table.
+   - **What it shows.** What the figures show and why that supports the claim. Cite numbers as
+     "Claim k" or from the block; never retype them.
+   - **Caveats.** What limits this claim only, or "None beyond the study caveats below."
+
+   Figures are numbered on their own
    (`Fig. 1`, `Fig. 2`, … in caption order, supplementary `Fig. S1`, …): a claim's section shows
    whichever figures it needs, so claim k and Fig. k need not match. Supplementary sections are
    `### Supp. 1 — …`, `Supp. 2`, … (never a bare `S1`, which collides with state names).
-6. `## What it means`: the interpretation.
-7. `## Caveats`: what this result does not show, and the other explanations not ruled out.
-8. `## Next`: the next step, or "none".
-9. `## Provenance`: W&B groups, inputs, reproduce command.
+6. `## Caveats`: what limits several claims or the whole study, and the other explanations not
+   ruled out. A caveat of one claim stays under that claim.
+7. `## Next`: the next step and the open questions, or "none".
+8. `## Provenance`: W&B groups, inputs, reproduce command.
+
+The earlier layout (claims' interpretation in a `## What it means` section after Results) stays
+valid until a report's next revision; a new version of a report moves to this one.
+
+**Write for a reader who was not there.** A report is read by people (and agents) who never saw
+the sessions that produced it. Never assume the reader knows the conversation, the plan
+discussion, an issue thread or a session's shorthand: define every label, variant name, model
+name and abbreviation in the report where it first appears (or link its glossary entry), say
+what a comparison is between, and give the reason for a choice instead of "as discussed".
+"The fix", "the new run", "variant B", "the usual split" mean nothing to a new reader.
 
 ### Claims and the verdict
 
@@ -138,9 +161,10 @@ template is in `references/report-contracts.md`.
 - A `live` report's title and claims change only if the numbers changed, or a CHANGELOG
   entry gives the reason and the first author reviews it. Rewording counts as a change.
 - A draft carries `draft_reason:` (one line, e.g. "k̂ rescue pending").
-- **Draft → live** needs all seven: (1) the question in one sentence; (2) Answer findings
+- **Draft → live** needs all eight: (1) the question in one sentence; (2) Answer findings
   that match the claims; (3) at least one figure; (4) n and uncertainty on every number;
-  (5) caveats; (6) a next step; (7) terms explained. Then a claims check, then the first
+  (5) caveats; (6) a next step; (7) terms explained; (8) readable without the sessions'
+  context (above). Then a claims check, then the first
   author's explicit go-ahead.
 
 ### Claims check
