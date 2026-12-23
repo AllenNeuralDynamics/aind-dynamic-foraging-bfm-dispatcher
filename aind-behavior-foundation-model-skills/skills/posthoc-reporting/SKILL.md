@@ -118,6 +118,9 @@ discussion, an issue thread or a session's shorthand: define every label, varian
 name and abbreviation in the report where it first appears (or link its glossary entry), say
 what a comparison is between, and give the reason for a choice instead of "as discussed".
 "The fix", "the new run", "variant B", "the usual split" mean nothing to a new reader.
+Link every earlier report the text builds on, with the claim it uses (`as in [r1](r1-pilot.md),
+Claim 2: ...`), and say in a clause what it showed; a bare "as in r1" is opaque (study 30 r2's
+cold reader could not follow it).
 
 ### Claims and the verdict
 
