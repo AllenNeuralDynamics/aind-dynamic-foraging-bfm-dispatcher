@@ -81,14 +81,24 @@ template is in `references/report-contracts.md`.
    the report says "as in the study methods, except …". A method only one claim uses goes
    under that claim.
 5. `## Results`: one `### Claim k — <the claim, in full>` section per claim, so a reader can
-   judge each claim in one place. In order:
-   - **Why and how.** Why the claim is asked, and the method specific to it (the comparison,
-     the subset, the test), in plain words.
+   judge each claim in one place. Write it for a scientist outside the project who asks "I
+   don't understand Claim k" — not as an audit trail in the order the work was done. In order:
+   - **Why and how.** (a) The question: one sentence on what the claim answers and why it
+     matters. (b) The manipulation: what was done, in two or three plain sentences, before any
+     number. (c) The measure and its baseline: name the quantity, and point to its value with
+     no manipulation (a row of the block's table).
    - its `result-k` block (producer-written): every figure that supports the claim, each with
-     its legend (what is plotted, n, interval type), then any table.
-   - **What it shows.** What the figures show and why that supports the claim. Cite numbers as
+     its legend (what is plotted, n, interval type) **and a "How to read it" sentence**, one
+     clause per axis or direction ("up = more removed; left = worse prediction"). Then a table
+     of conditions (the baseline, the test, every control) × measures, so the prose cites
+     values instead of retyping them.
+   - **What it shows.** What the figures show and why that supports the claim. Separate what
+     holds by construction (true of any model, or forced by the method) from the informative
+     comparison, and name the most likely misreading and why it is wrong. Cite numbers as
      "Claim k" or from the block; never retype them.
    - **Caveats.** What limits this claim only, or "None beyond the study caveats below."
+
+   Plain words; at most one new term per sentence, defined where it first appears.
 
    Figures are numbered on their own
    (`Fig. 1`, `Fig. 2`, … in caption order, supplementary `Fig. S1`, …): a claim's section shows
@@ -164,7 +174,7 @@ what a comparison is between, and give the reason for a choice instead of "as di
 - **Draft → live** needs all eight: (1) the question in one sentence; (2) Answer findings
   that match the claims; (3) at least one figure; (4) n and uncertainty on every number;
   (5) caveats; (6) a next step; (7) terms explained; (8) readable without the sessions'
-  context (above). Then a claims check, then the first
+  context (above; the cold reader checks it). Then a claims check, then the first
   author's explicit go-ahead.
 
 ### Claims check
@@ -182,12 +192,19 @@ run on the final text, then one re-run after fixes: usually two runs.
    until no High is open. Copilot's fixes change code, JSON and figures, so they come first.
 3. **The first author's content edits.** Everything the first author wants changed in the text
    goes in now, before the check, so the check reads the final text.
-4. **Claims check.** Add the `claims-check` label to the PR (the studies Claims check Action runs
+4. **Cold reader** (`references/cold-reader.md`): a fresh agent with no project context reads the
+   report and lists where it could not follow (undefined terms, logic gaps, figures it could not
+   read, likely misreadings). Fix what it lists, then say in the PR what changed. It asks "can a
+   reader follow it?"; the claims check asks "is it true?". Cheap (~2 min, ~80k tokens for six
+   claims); no record. It also surfaces truth problems as confusion (study 30 r3: an r inflated
+   by arbitrary sign order; a "none reaches" the figure contradicts), so it runs before the
+   claims check.
+5. **Claims check.** Add the `claims-check` label to the PR (the studies Claims check Action runs
    it and commits the record), or run it by hand as below.
-5. **Fix every High and Medium finding**, answer every finding in the record, do the **author
+6. **Fix every High and Medium finding**, answer every finding in the record, do the **author
    check** below, then **one re-run** (label again). Low findings may be closed with a reason.
    The re-run reviews only what changed (re-run mode, below).
-6. **The first author sorts the findings and gives the go-ahead.** They may move a finding to
+7. **The first author sorts the findings and gives the go-ahead.** They may move a finding to
    another severity (the record's `Severity` column); they edit no text except to fix a High.
 
 **Two reviewers, two jobs.** The claims check reviews a report's scientific facts: claims
@@ -522,6 +539,8 @@ Never copy an old report: its frontmatter may predate the schema.
 - `references/report-contracts.md` — full templates: the version-2 report skeleton and
   frontmatter, `_meta` JSON, `results.md` stub, Makefile convention, `.gitignore`
   policy, enforcement checklist.
+- `references/cold-reader.md` — the cold-reader prompt (loop step 4): can a reader with no
+  project context follow each claim?
 - `references/claims-check-rubric.md` — what the claims check reviewer reads, checks and
   returns; give it to the new agent as its instructions.
 - `references/wandb-graphql-sandbox.md` — pulling W&B data from the Claude Science

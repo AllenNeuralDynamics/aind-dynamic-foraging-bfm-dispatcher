@@ -78,16 +78,19 @@ report).
 
 ### Claim 1 — Held-out likelihood, trial-pooled, rises with N at every D
 
-**Why and how.** (why the claim is asked; the method only this claim uses)
+**Why and how.** (the question this claim answers and why it matters; what was done, in two or
+three plain sentences, before any number; the measure and where its baseline value is)
 
 <!-- BEGIN result-1 -->
-(each figure that supports the claim, with its legend: what is plotted, n, interval type;
-then any table)
+(each figure that supports the claim, with its legend: what is plotted, n, interval type, and
+"How to read it: up = …, left = …"; then a table of conditions (baseline, test, controls) ×
+measures)
 <!-- END result-1 -->
 
-**What it shows.** (what the figures show and why that supports the claim; cite claims as
-"Claim 1" and figures as "Fig. 1"; explain each specialised term at first use and link its
-CONTEXT.md glossary entry)
+**What it shows.** (what the figures show and why that supports the claim; what holds by
+construction versus the informative comparison; the likely misreading and why it is wrong;
+cite claims as "Claim 1" and figures as "Fig. 1"; explain each specialised term at first use
+and link its CONTEXT.md glossary entry)
 
 **Caveats.** (what limits this claim only, or "None beyond the study caveats below.")
 
