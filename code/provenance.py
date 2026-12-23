@@ -264,7 +264,12 @@ def launch_provenance(
 
 
 def with_runtime_shas(provenance: dict, runtime_shas: dict | None) -> dict:
-    """``provenance`` with the wrapper / foraging-models fields filled from ``runtime_shas``."""
+    """``provenance`` with the wrapper / foraging-models fields filled from ``runtime_shas``.
+
+    When the tasks pin one ``DISPATCHER_REF``, that commit is the dispatcher that ran, so it
+    becomes ``dispatcher_git_*`` (a record's ``revisions`` are "the code that ran"); the
+    launcher's own checkout moves to ``launcher_dispatcher_git_*`` (#261).
+    """
     if not runtime_shas:
         return dict(provenance)
     out = dict(provenance)
@@ -274,6 +279,11 @@ def with_runtime_shas(provenance: dict, runtime_shas: dict | None) -> dict:
             out[field] = [v for v in value if _FULL_SHA.fullmatch(str(v))] or None
         elif value and _FULL_SHA.fullmatch(str(value)):
             out[field] = value
+    ran = runtime_shas.get("aind-dynamic-foraging-bfm-dispatcher")
+    if isinstance(ran, str) and _FULL_SHA.fullmatch(ran) and "launcher_dispatcher_git_commit" not in out:
+        for key in ("commit", "branch", "dirty"):
+            out[f"launcher_dispatcher_git_{key}"] = out.get(f"dispatcher_git_{key}")
+        out.update(dispatcher_git_commit=ran, dispatcher_git_branch=None, dispatcher_git_dirty=False)
     return out
 
 

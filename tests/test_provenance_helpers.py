@@ -412,6 +412,27 @@ class TestLaunchRecordV2(unittest.TestCase):
         self.assertEqual(rec["job_refs"], [{"type": "beaker_experiment", "id": "01KEXP"}])
         self.assertEqual(rec["n_tasks"], 1)
 
+    def test_pinned_dispatcher_ref_is_the_recorded_dispatcher(self):
+        # #261: the tasks run the pinned DISPATCHER_REF, not the launcher's checkout.
+        ran, launcher = "c" * 40, self.prov["dispatcher_git_commit"]
+        pins = {"aind-dynamic-foraging-bfm-dispatcher": ran, "aind-dynamic-foraging-bfm-wrapper": "a" * 40}
+        prov = provenance.with_runtime_shas(provenance.with_runtime_shas(self.prov, pins), pins)  # twice: launcher kept
+        out = self.tmp / "out_pinned"
+        spec = resumable.build_spec(str(self.sweep), str(self.exp), provenance=prov)
+        resumable.save_record(str(self.sweep), "01KEXP", 1, out, provenance=prov, runtime_shas=pins,
+                              wandb_group=resumable.spec_group(spec), label="arm", note=self.NOTE)
+        rec = json.loads((out / "beaker_resumable.json").read_text())
+        self.assertEqual(rec["revisions"]["dispatcher"], ran)
+        self.assertEqual((rec["dispatcher_git_commit"], rec["dispatcher_commit"]), (ran, ran))
+        self.assertEqual(rec["launcher_dispatcher_git_commit"], launcher)
+        self.assertIsNone(rec["dispatcher_git_branch"])
+        self.assertFalse(rec["dispatcher_git_dirty"])
+
+    def test_unpinned_dispatcher_keeps_the_launcher_checkout(self):
+        prov = provenance.with_runtime_shas(self.prov, {"aind-dynamic-foraging-bfm-wrapper": "a" * 40})
+        self.assertEqual(prov["dispatcher_git_commit"], self.prov["dispatcher_git_commit"])
+        self.assertNotIn("launcher_dispatcher_git_commit", prov)
+
     def test_native_record_is_v2(self):
         out = self.tmp / "out_native"
         launch_beaker.save_record(str(self.sweep), "ent/proj/abc123", "01KEXP", out,
