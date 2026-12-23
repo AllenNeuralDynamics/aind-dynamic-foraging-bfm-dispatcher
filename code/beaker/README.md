@@ -78,7 +78,8 @@ Since dispatcher #172 it carries the two-root provenance block from `code/proven
 | field | what |
 |---|---|
 | `studies_git_commit` / `_branch` / `_dirty` | the checkout that held the sweep YAML -- the studies repo after the split (#124), the dispatcher before it |
-| `dispatcher_git_commit` / `_branch` / `_dirty` | the checkout that ran the launcher (`dispatcher_commit` is kept for older readers) |
+| `dispatcher_git_commit` / `_branch` / `_dirty` | the dispatcher the tasks ran: the pinned `DISPATCHER_REF` (branch `null`, not dirty); with no pin, the launcher's checkout (`dispatcher_commit` is kept for older readers; #261) |
+| `launcher_dispatcher_git_commit` / `_branch` / `_dirty` | the checkout that ran the launcher, when a `DISPATCHER_REF` pin replaced it above |
 | `wrapper_git_commit`, `foraging_models_git_commit` | the full SHAs the launcher pinned the runtime refs to |
 | `studies_dirty_override` | `null`, or the `--diagnostic-dirty-ok` reason and the dirty paths |
 
