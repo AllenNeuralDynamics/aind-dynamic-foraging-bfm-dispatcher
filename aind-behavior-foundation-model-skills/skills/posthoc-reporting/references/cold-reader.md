@@ -21,6 +21,14 @@ point that is really a truth problem (a number the figure contradicts, a statist
 inflates) is fixed like a claims-check High. In the PR, say in a few lines what the cold reader
 found and what changed. No record is kept.
 
+**At most 2 passes per report version.** Like any fresh reviewer, a cold reader always finds
+something, so the list never reaches zero. The second pass is only for fixes that rewrote whole
+claim sections (not a few sentences): give it the first pass's list and only the rewritten
+sections, and ask whether each listed point is now clear and whether the new text adds a
+problem. Then stop; the claims check comes next. A pass that lists only "sentences I read
+twice" is done: those are style, not blockers. A new version of the report (new data, a changed
+claim) starts the count again.
+
 ## Prompt
 
 ```text

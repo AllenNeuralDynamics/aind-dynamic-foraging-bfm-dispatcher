@@ -118,6 +118,9 @@ discussion, an issue thread or a session's shorthand: define every label, varian
 name and abbreviation in the report where it first appears (or link its glossary entry), say
 what a comparison is between, and give the reason for a choice instead of "as discussed".
 "The fix", "the new run", "variant B", "the usual split" mean nothing to a new reader.
+Link every earlier report the text builds on, with the claim it uses (`as in [r1](r1-pilot.md),
+Claim 2: ...`), and say in a clause what it showed; a bare "as in r1" is opaque (study 30 r2's
+cold reader could not follow it).
 
 ### Claims and the verdict
 
@@ -196,7 +199,9 @@ run on the final text, then one re-run after fixes: usually two runs.
    report and lists where it could not follow (undefined terms, logic gaps, figures it could not
    read, likely misreadings). Fix what it lists, then say in the PR what changed. It asks "can a
    reader follow it?"; the claims check asks "is it true?". Cheap (~2 min, ~80k tokens for six
-   claims); no record. It also surfaces truth problems as confusion (study 30 r3: an r inflated
+   claims); no record. **At most 2 passes per report version:** a second pass only if the fixes
+   rewrote whole claim sections, and it reads only those, with the first pass's list. Then stop:
+   a fresh reader always finds something. It also surfaces truth problems as confusion (study 30 r3: an r inflated
    by arbitrary sign order; a "none reaches" the figure contradicts), so it runs before the
    claims check.
 5. **Claims check.** Add the `claims-check` label to the PR (the studies Claims check Action runs
