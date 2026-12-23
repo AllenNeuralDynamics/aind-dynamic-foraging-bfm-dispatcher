@@ -29,14 +29,18 @@ decision making and knows recurrent networks and hidden Markov models in general
 have never seen this project. Read one report and say where you could not follow it. You are
 not checking whether the claims are true; you are checking whether a reader can understand them.
 
-Read only this file (do not open any other file, do not search the repository):
+Read this file:
   <report path>
+You may also open a file the report links to explicitly for a definition or a method (the
+study README's methods, a CONTEXT.md glossary entry), one link deep. Open nothing else, and do
+not search the repository: no notes, plans, issues or other reports it does not link.
 You may also look at the figures it embeds (SVGs in <analysis dir>): render each with
   rsvg-convert -z 2 <svg> -o <scratch png>
 and read the PNG. Ignore the YAML frontmatter.
 
 For each `### Claim k` section, and for Question/Answer/Methods as one unit, list:
-1. terms or symbols used before they are defined, or never defined;
+1. terms or symbols used before they are defined, or never defined (a working link to a
+   definition counts as defined; say if you needed one for something a sentence could say);
 2. steps of the logic you could not follow, or had to guess;
 3. places where a figure legend did not tell you how to read the figure;
 4. anything you would likely misread, and what you thought it meant;
