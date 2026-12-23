@@ -1,6 +1,6 @@
 ---
 name: cedar-launch
-description: Launch and monitor dynamic-foraging-bfm training on Cedar (the Allen compute environment that replaces Beaker in January 2027) — batch jobs with `cedar job create` (command, runtime limits, priority, root-user git fix, gpu-share sizing, logs/attempts/exit codes), the session-based `code/launch_cedar.py`, the 78-minute HPC sign-in, workspace `dfbfm`, the image and its W&B secret. Use whenever creating, watching or debugging Cedar jobs or sessions, or planning the move of a launch from Beaker to Cedar.
+description: Launch and monitor dynamic-foraging-bfm training on Cedar (the Allen compute environment that replaces Beaker in January 2027) — batch jobs with `cedar job create` (command, runtime limits, priority, root-user git fix, gpu-share sizing, logs/attempts/exit codes), the session-based `code/launch_cedar.py`, HPC sign-in with a Cedar token (CEDAR_TOKEN), workspace `dfbfm`, the image and its W&B secret. Use whenever creating, watching or debugging Cedar jobs or sessions, or planning the move of a launch from Beaker to Cedar.
 ---
 
 # Launching on Cedar
@@ -45,12 +45,33 @@ ahead of it (CLI 65cbd1c, 2026-12-16, has no `cedar cluster queue`), so check `-
 ## Sign in (HPC)
 
 The CLI is `~/.cedar/cedar` (shared home, every node). `cedar auth whoami` checks the sign-in.
-On HPC there is no keychain, so a sign-in lasts one access token, **about 78 minutes**
-(AllenOCTO/cedar#544). A login typed by the user from chat hangs; what works is starting
-`echo | ~/.cedar/cedar auth login > log 2>&1 &` in the background and giving the user the
-one-time code from the log and https://login.microsoft.com/device. Start a sign-in only when the
-user asks for one. Update the CLI with `curl -fsSL https://api.cedarai.org/install.sh | sh -s -- -y
---no-modify-path` (`-y`: no terminal).
+
+**Use a Cedar token, not the device-code login.** On HPC there is no keychain, so `cedar auth
+login` lasts one access token, about 78 minutes (AllenOCTO/cedar#544). Instead, the CLI reads a
+Cedar token from `CEDAR_TOKEN` (AllenOCTO/cedar#546; Cedar docs "Create and revoke a Cedar token").
+On Allen HPC, `~/.bashrc` exports `CEDAR_TOKEN` from a mode-600 file, so every shell, Claude session
+and launcher is signed in without a code. Use the `science` role: it creates and stops jobs and
+sessions, pushes and pulls images, and reads most else, but changes no workspace settings and
+cannot manage tokens. A token lives at most 90 days; `cedar token list` shows its expiry and last use.
+
+- Never print a token's secret, put it in a repo, a log or a chat.
+- `cedar token create/list/revoke` need the interactive sign-in: unset the token for those calls
+  (`env -u CEDAR_TOKEN cedar ...`).
+- Rotate before expiry: create the new token and write it to a new file. Check the NEW token, not
+  the exported one: `CEDAR_TOKEN="$(cat <new file>)" cedar auth whoami`. Then swap the file.
+  Swapping does not change shells that are already running: every shell, monitor loop and Claude
+  session started before the swap still holds the old value. Restart them (or re-export from the
+  file) before you `cedar token revoke` the old id, or they lose access at the revoke.
+- Device-code fallback (token missing or expired): an expired `CEDAR_TOKEN` stays exported and the
+  CLI keeps using it, even after a device-code sign-in. So first move the token file away (then
+  `~/.bashrc` stops exporting it in new shells) and run every Cedar call with
+  `env -u CEDAR_TOKEN` (or `unset CEDAR_TOKEN` in that shell). Start the sign-in with
+  `echo | env -u CEDAR_TOKEN ~/.cedar/cedar auth login > log 2>&1 &` in the background, give the
+  user the one-time code from the log and https://login.microsoft.com/device; a login typed by the
+  user from chat hangs. Start one only when the user asks.
+
+Update the CLI with `curl -fsSL https://api.cedarai.org/install.sh | sh -s -- -y --no-modify-path`
+(`-y`: no terminal).
 
 ## Create a job (verified recipe)
 
@@ -117,7 +138,7 @@ cedar job stop <name>
 cedar cluster usage <cluster>              # allotment vs 24 h average use per division (not free GPUs)
 ```
 
-A sign-in expires in about 78 minutes, so poll from a background loop that ends with the job,
+With the device-code fallback a sign-in expires in about 78 minutes, so poll from a background loop that ends with the job,
 and stop when the token expires rather than starting a sign-in yourself.
 
 ## Preemption and resume (plan for it)
