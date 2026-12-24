@@ -123,6 +123,7 @@ everything we run is borrowed from biodesign (allotted 40) and reclaimable after
   you can afford to alias (study 21 kept each width's curve on one GPU type), and say so in the notes.
 - **`min_runtime` should cover the first checkpoint**: study 18's first 10k-step checkpoint took up
   to 5.1 h for H256 D=614 on Beaker H200s (most runs 0.6–2.5 h); study 21 used 6 h.
+  *Superseded 2026-12-23: at most 2 h, 90m by default (Cedar admin); space checkpoints to fit (SKILL.md).*
 - **Exit status is not completion**: reconcile against W&B (`heldout/final/*`, last step).
 - **Pin full SHAs, compose Hydra overrides before a big launch, probe an untried cluster/image with
   one job** before a grid.

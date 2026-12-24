@@ -148,8 +148,11 @@ Each cluster has one queue per division. neuraldynamics is allotted **1 GPU** on
 reclaim once the job's minimum runtime has passed (`effectiveMinRuntime` was 60 s on
 2026-12-16). A stopped job gets `SIGTERM`, 30 s, then a kill, and runs again from the start in
 a new attempt. So a real training job must save checkpoints to `/output`, resume from them, and
-exit **143** on `SIGTERM` (exit 0 ends the job `SUCCEEDED`). Set `--min-runtime` so an attempt
-reaches its first checkpoint (up to ~5 h for H256 at D=614; study 21 used 6 h). Resume from
+exit **143** on `SIGTERM` (exit 0 ends the job `SUCCEEDED`). Set `min_runtime` to **90m** by default
+and **never above 2h** (Cedar admin, 2026-12-23; `launch_cedar_jobs.py` refuses more). It must still cover
+startup plus one checkpoint interval, or a reclaim right after it loses the whole attempt: space checkpoints
+to fit (study 21 at D=614: startup 4-24 min, 5k-step intervals 26-57 min, so 90m). Change a live job with
+`cedar job set-min-runtime <job> 90m`. Resume from
 `/workspace/bfm-runs/<run id>` was tested on 2026-12-17, in the same container and in a new Pod
 with the same run id (`references/sizing-capacity-2026-12-17.md` §7); Cedar's own requeue after a
 reclaim has not been observed yet. First job tests: `references/job-test-2026-12-16.md`.

@@ -94,6 +94,7 @@ class CedarJobsTests(unittest.TestCase):
         self.refused(JOB.replace(":20261109-wf390d4f", ""))
         self.refused(JOB.replace("priority: normal", "priority: urgent"))
         self.refused(JOB.replace("min_runtime: 2h", "min_runtime: 36h"))   # must be < max
+        self.refused(JOB.replace("min_runtime: 2h", "min_runtime: 2h1m"))  # at most 2h (Cedar admin)
         self.refused(JOB.replace("max_runtime: 36h", "max_runtime: 1.5d"))
         self.refused(JOB.replace("  WRAPPER_REF: main\n", ""))            # every runtime ref is pinned
         self.refused(JOB + "image_from: tenant\n")                       # record resolves workspace images only
