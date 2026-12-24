@@ -57,6 +57,9 @@ from provenance import (DirtyStudiesError, LaunchIdentityError, check_launch_ide
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 JOB_KEYS = {"workspace", "clusters", "image", "gpu", "cpu", "ram", "priority", "max_runtime", "min_runtime"}
+# Protection per attempt (min_runtime): at most 2 h, 90m by default (Cedar admin, 2026-12-23). It must still cover
+# startup plus one checkpoint interval, or a reclaim right after it loses the whole attempt (#263).
+MAX_MIN_RUNTIME_S = 2 * 3600
 REF_KEYS = {"WRAPPER_REF", "DISPATCHER_REF", "FORAGING_MODELS_REF"}
 PRIORITIES = {"low", "normal", "high"}          # urgent needs a tenant admin
 DURATION = re.compile(r"^(\d+h)?(\d+m)?(\d+s)?$")
@@ -113,6 +116,9 @@ def load_job_config(path: str) -> dict:
     if max_s < 60 or min_s >= max_s:
         sys.exit(f"[cedar] need max_runtime >= 1m and min_runtime < max_runtime; got "
                  f"{cfg['max_runtime']} and {cfg['min_runtime']}")
+    if min_s > MAX_MIN_RUNTIME_S:
+        sys.exit(f"[cedar] min_runtime {cfg['min_runtime']} is above 2h: the Cedar admin asked for at most "
+                 "2 h of protection on borrowed GPUs (90m is the default)")
     # the record's image digest is looked up in the workspace registry only (image_record_cedar)
     if cfg.setdefault("image_from", "workspace") != "workspace":
         sys.exit(f"[cedar] image_from {cfg['image_from']!r} is not supported: the launch record resolves the "
